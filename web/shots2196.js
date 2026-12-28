@@ -41,10 +41,11 @@ const raw = [
     lookTo: [0.35, 1.25, 0.82],
     cast: [{ who: 'seller', pos: [-0.1, 0, 0.2], pose: 'open', expr: 'neutral', look: 0.15,
       poseKeys: [[28.6, 'open'], [29.0, 'pointL'], [29.6, 'open'], [30.1, 'point'], [31.0, 'table'], [31.4, 'hold']] }] },
-  { id: 'p12', t0: 32.0, t1: 34.3, set: 'kioskExt', fov: 50, cam: [-0.9, 1.6, 7.4], look: [-0.2, 1.9, 0.4], camTo: [-0.3, 1.55, 6.6],
-    // silhouettes on the street: scrapper + worker coming to the kiosk window
-    cast: [{ who: 'scrapper', pos: [-1.0, 0, 4.6], pose: 'hold', expr: 'neutral', look: 0.4, prop: 'cables', propSide: 'R' },
-           { who: 'worker', pos: [1.15, 0, 5.1], pose: 'table', expr: 'neutral', look: -0.4 }], scale: 1.0 },
+  { id: 'p12', t0: 32.0, t1: 34.3, set: 'kioskExt', fov: 50, cam: [0.12, 1.72, 9.2], look: [0.08, 1.78, 0.55], camTo: [0.02, 1.66, 8.7],
+    lookTo: [0.04, 1.72, 0.55],
+    // two customers at the kiosk window, both fully in frame between camera and kiosk
+    cast: [{ who: 'scrapper', pos: [-0.6, 0, 3.3], pose: 'hold', expr: 'neutral', look: 0.4, prop: 'cables', propSide: 'R' },
+           { who: 'worker', pos: [0.62, 0, 3.75], pose: 'table', expr: 'neutral', look: -0.4 }], scale: 1.0 },
   { id: 'p13', t0: 34.3, t1: 37.85, set: 'kiosk', fov: 46, cam: [0.0, 1.5, 3.35], look: [0.02, 1.3, 0.55], camTo: [-0.02, 1.46, 2.95],
     cast: [{ who: 'seller', pos: SELL0, pose: 'give', expr: 'smirk', look: 0.2, prop: 'pistol', propSide: 'L',
       poseKeys: [[34.4, 'table'], [34.9, 'give'], [35.8, 'give'], [36.6, 'smirk'], [36.9, 'give']] }] },
@@ -116,9 +117,9 @@ const raw = [
   { id: 'p40', t0: 125.4, t1: 130.1, set: 'kiosk', fov: 42, cam: [0.1, 1.5, 3.3], look: [0.05, 1.42, 0.45], camTo: [0.02, 1.48, 2.75],
     cast: [{ who: 'seller', pos: SELL0, pose: 'holdR', expr: 'wary', look: 0.2, prop: 'pistol', propSide: 'R',
       poseKeys: [[125.6, 'hold'], [126.9, 'holdR'], [129.4, 'up']], exprKeys: [[125.5, 'wary'], [127.6, 'smirk'], [129.9, 'wary']] }] },
-  { id: 'p41', t0: 130.1, t1: 132.0, set: 'accounting', fov: 58, cam: [0.2, 1.8, 6.4], look: [0.0, 1.55, -0.6], camTo: [0.0, 1.75, 5.8] },
-  { id: 'p42', t0: 132.0, t1: 135.1, set: 'accounting', fov: 52, cam: [-0.9, 2.0, 5.6], look: [-0.6, 2.7, -4.2], camTo: [-0.2, 2.1, 5.0], lookTo: [0.2, 2.4, -4.2] },
-  { id: 'p43', t0: 135.1, t1: 139.8, set: 'accounting', fov: 42, cam: [0.45, 1.62, 3.3], look: [0.4, 1.35, -0.5], camTo: [0.5, 1.5, 2.7] },
+  { id: 'p41', t0: 130.1, t1: 132.0, set: 'accounting', fov: 56, cam: [1.2, 2.3, 7.0], look: [0.45, 3.2, -4.3], camTo: [1.0, 2.15, 6.4], lookTo: [0.45, 3.05, -4.3] },
+  { id: 'p42', t0: 132.0, t1: 135.1, set: 'accounting', fov: 54, cam: [0.45, 1.85, 7.2], look: [0.55, 1.3, -0.2], camTo: [0.42, 1.85, 7.0], lookTo: [0.35, 5.9, -4.4] },
+  { id: 'p43', t0: 135.1, t1: 139.8, set: 'accounting', fov: 50, cam: [2.35, 2.05, 4.4], look: [1.95, 1.45, -1.3], camTo: [3.05, 1.95, 4.0], lookTo: [2.75, 1.45, -1.3] },
   { id: 'p44', t0: 139.8, t1: TOTAL_SEC, set: 'choice', fov: 50, cam: [0, 1.6, 4], look: [0, 1.4, 0], choice: true },
 ];
 

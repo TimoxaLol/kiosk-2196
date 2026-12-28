@@ -20,7 +20,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME || chromium.executablePath(),
   headless: true,
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader',
-    `--use-gl=${process.env.GL || 'angle'}`, `--use-angle=${process.env.ANGLE || 'swiftshader'}`,
+    ...(process.env.GL === 'none' ? [] : [`--use-gl=${process.env.GL || 'angle'}`, `--use-angle=${process.env.ANGLE || 'swiftshader'}`]),
     '--ignore-gpu-blocklist', '--disable-gpu-sandbox', '--disable-gpu-watchdog', '--hide-scrollbars'],
 });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });

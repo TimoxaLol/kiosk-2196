@@ -159,9 +159,17 @@ export function makeKiosk(M, G) {
   const topTrim = box(cw + 0.2, 0.035, 0.05, M.brass); topTrim.position.set(0, ch + 0.012, cz + cd / 2 + 0.125); g.add(topTrim);
   // hazard kick strip + rubber mat
   const kick = box(cw, 0.12, 0.02, M.hazard); kick.position.set(0, 0.06, cz + cd / 2 + 0.012); g.add(kick);
-  // front price board
-  const priceBoard = meshPlane(2.5, 0.5, (() => { const [c, x] = cvs(1024, 205); x.fillStyle = '#161320'; x.fillRect(0, 0, 1024, 205); x.strokeStyle = '#ffcf5a'; x.lineWidth = 10; x.strokeRect(5, 5, 1014, 195); drawFitted(x, 'ВОДА 5 • ЕДА 12 • ИЗОЛЕНТА 8 • БОТИНКИ 40', 512, 72, 940, 64, { color: '#ffd45c' }); drawFitted(x, 'ЛАРЁК 24 — МЫ ОТКРЫТЫ ВСЕГДА', 512, 148, 900, 46, { color: '#5ff2ff', weight: 800 }); return c; })());
-  priceBoard.position.set(0, 0.66, cz + cd / 2 + 0.012); g.add(priceBoard);
+  // small price tags riveted along the counter front (each tag fully readable; no giant cropped banner)
+  for (const [t, x] of [['ВОДА 5', -1.62], ['ЕДА 12', -1.08], ['ИЗОЛЕНТА 8', -0.5], ['БОТИНКИ 40', 0.16]]) {
+    const p = gplane(0.46, 0.1725, ART.labelCanvas(t, { w: 512, h: 192, bg: '#f4ecd8', fg: '#241a12', border: '#241a12', bw: 10, px: 76 }));
+    p.position.set(x, 0.76, cz + cd / 2 + 0.012); g.add(p);
+    for (const sx of [-0.19, 0.19]) { const riv = sph(0.012, 6, 5, M.steel); riv.position.set(x + sx, 0.76, cz + cd / 2 + 0.016); g.add(riv); }
+  }
+  // thin brass trim line + emergency stop button + rivet row on the counter front
+  const frontTrim = box(cw, 0.022, 0.02, M.brass); frontTrim.position.set(0, 0.95, cz + cd / 2 + 0.01); g.add(frontTrim);
+  for (let i = 0; i < 12; i++) { const rv = sph(0.014, 6, 5, M.steel); rv.position.set(-1.65 + i * 0.3, 0.9, cz + cd / 2 + 0.014); g.add(rv); }
+  const estop = cyl(0.045, 0.05, 0.03, 14, M.plasticRed, false); estop.rotation.x = Math.PI / 2; estop.position.set(-1.0, 0.22, cz + cd / 2 + 0.02); g.add(estop);
+  const estopRing = torus(0.06, 0.012, M.brass, 6, 18); estopRing.rotation.x = 0; estopRing.position.set(-1.0, 0.22, cz + cd / 2 + 0.014); g.add(estopRing);
   // side panel stickers & scuffs on counter front
   const sticker = gplane(0.5, 0.5, ART.labelCanvas('24', { w: 256, h: 256, bg: '#c9342c', fg: '#fff3df', border: '#fff3df', bw: 12, px: 150 })); sticker.position.set(1.36, 0.34, cz + cd / 2 + 0.014); g.add(sticker);
   const sticker2 = gplane(0.44, 0.24, ART.labelCanvas('ОПЛАТА: МЕТКА', { w: 512, h: 256, bg: '#1c5e8a', fg: '#e8f6ff', px: 64 })); sticker2.position.set(-1.42, 0.36, cz + cd / 2 + 0.014); g.add(sticker2);
@@ -244,21 +252,52 @@ export function makeKioskExt(M, G, makeTower) {
   const r = rng(4242);
   // ground: wet asphalt street + puddles
   const street = plane(60, 60, M.asphalt); street.rotation.x = -Math.PI / 2; street.position.y = 0; g.add(street);
-  // puddle: dark glossy reflective plane
-  const puddleMat = new THREE.MeshStandardMaterial({ color: '#22304e', roughness: 0.05, metalness: 0.85 });
-  for (const [x, z, w, d, rot] of [[0.6, 3.4, 2.6, 1.1, 0.2], [-2.4, 4.6, 1.8, 0.7, -0.3], [2.4, 2.2, 1.3, 0.6, 0.6], [0.2, 6.2, 2.2, 0.8, 0.05]]) { const p = new THREE.Mesh(new THREE.CircleGeometry(1, 24), puddleMat); p.rotation.x = -Math.PI / 2; p.rotation.z = rot; p.scale.set(w / 2, d / 2, 1); p.position.set(x, 0.012, z); g.add(p); }
+  // puddles: glossy rain pools that catch the neon instead of black holes
+  const puddleMat = new THREE.MeshStandardMaterial({ color: '#33456e', roughness: 0.08, metalness: 0.45, emissive: '#101a2e', emissiveIntensity: 0.6 });
+  for (const [x, z, w, d, rot] of [[0.6, 3.4, 2.6, 1.1, 0.2], [-2.4, 4.6, 1.8, 0.7, -0.3], [2.4, 2.2, 1.3, 0.6, 0.6], [0.2, 6.2, 2.2, 0.8, 0.05]]) { const p = new THREE.Mesh(new THREE.CircleGeometry(1, 28), puddleMat); p.rotation.x = -Math.PI / 2; p.rotation.z = rot; p.scale.set(w / 2, d / 2, 1); p.position.set(x, 0.014, z); g.add(p); }
   // kiosk building body: front at z=0.9, back at z=-1.6, width 4.4, height 3.0
   const K = grp(); K.position.set(0, 0, -0.5);
   const kBody = box(4.4, 3.0, 2.6, M.metal); kBody.position.y = 1.5; K.add(kBody);
   const kRoof = box(4.7, 0.16, 2.9, M.darkSteel); kRoof.position.y = 3.08; K.add(kRoof);
-  // serving window (warm glow interior)
-  const win = box(3.3, 1.15, 0.08, new THREE.MeshBasicMaterial({ color: '#ffcf7a', toneMapped: false })); win.position.set(0, 1.62, 1.3); K.add(win);
+  // serving window: warm diorama of the shop interior (shelves, stock rows, price tags, hanging lamp)
+  const winW = 3.3, winY0 = 1.045, winH = 1.15, winZ = 1.302;
+  const winBg = (() => { const [c, x] = cvs(768, 288); const gr = x.createLinearGradient(0, 0, 0, 288); gr.addColorStop(0, '#f0b055'); gr.addColorStop(0.45, '#c0742f'); gr.addColorStop(1, '#6e3c18'); x.fillStyle = gr; x.fillRect(0, 0, 768, 288);
+    x.fillStyle = 'rgba(70,34,10,0.4)'; for (let i = 1; i < 5; i++) x.fillRect(i * 154 - 3, 0, 6, 288); x.fillRect(0, 0, 768, 14); x.fillRect(0, 270, 768, 18);
+    const rr = rng(818); for (let i = 0; i < 18; i++) { x.fillStyle = `rgba(255,225,160,${0.05 + rr() * 0.08})`; x.fillRect(rr() * 768, rr() * 288, 30 + rr() * 60, 4); } return c; })();
+  const winBack = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), new THREE.MeshBasicMaterial({ map: mkTex(winBg, { repeat: false }) })); winBack.position.set(0, winY0 + winH / 2, winZ); K.add(winBack);
+  // two timber shelves with real stock in front of the glowing back panel
+  const winStock = [];
+  for (const sy of [1.50, 1.84]) { const sh = box(winW - 0.08, 0.03, 0.085, M.wood); sh.position.set(0, sy - 0.015, winZ + 0.05); K.add(sh); const lip = box(winW - 0.08, 0.05, 0.012, M.plasticYellow); lip.position.set(0, sy - 0.02, winZ + 0.095); K.add(lip); }
+  const wBottle = () => mkBottle(M), wCan = (t, c) => mkCan(M, t, c), wCarton = (t, bg, fg) => mkCarton(M, t, bg, fg), wTape = () => mkTapeRoll(M);
+  const winRows = [
+    { y: 1.50, items: [[wCarton, 'ЛАПША', '#d9a322', '#401a08'], [wBottle], [wBottle], [wCan, 'ЕДА', '#b8322a'], [wBottle], [wTape], [wCarton, 'ЧАЙ', '#2a8a6a', '#fff3d6'], [wBottle], [wBottle], [wCan, 'СУП', '#c98a1e'], [wBottle], [wCan, 'ТУШЁНКА', '#2a6b3a'], [wCarton, 'САХАР', '#8a5a9a', '#fff']] },
+    { y: 1.84, items: [[wCan, 'СУП', '#c98a1e'], [wBottle], [wCan, 'ЕДА', '#b8322a'], [wCarton, 'ЧАЙ', '#2a8a6a', '#fff3d6'], [wBottle], [wBottle], [wTape], [wCarton, 'ЛАПША', '#d9a322', '#401a08'], [wBottle], [wCan, 'ТУШЁНКА', '#2a6b3a'], [wBottle], [wBottle], [wCan, 'ЕДА', '#b8322a']] },
+  ];
+  const wr = rng(6161);
+  for (const row of winRows) {
+    const n = row.items.length, x0 = -winW / 2 + 0.12, dx = (winW - 0.24) / (n - 1);
+    row.items.forEach((it, i) => {
+      const [fn, ...a] = it; const o = fn(...a);
+      o.position.set(x0 + i * dx + (wr() - 0.5) * 0.03, row.y, winZ + 0.075 + (i % 2) * 0.012); o.rotation.y = (wr() - 0.5) * 0.9; o.scale.setScalar(0.86); K.add(o); winStock.push(o);
+    });
+  }
+  // tiny price tags on the shelf lips
+  for (const [t, x, y] of [['ВОДА 5', -1.05, 1.445], ['ЕДА 12', -0.05, 1.445], ['ИЗОЛЕНТА 8', 0.55, 1.445], ['БОТИНКИ 40', 1.1, 1.785], ['ЧАЙ 9', -0.45, 1.785]]) {
+    const tg = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.085), new THREE.MeshBasicMaterial({ map: mkTex(ART.labelCanvas(t, { w: 512, h: 144, bg: '#f4ecd8', fg: '#241a12', border: '#241a12', bw: 10, px: 78 }), { repeat: false }) })); tg.position.set(x, y, winZ + 0.103); K.add(tg);
+  }
+  // warm strip lamp under the window head + window frame
+  const winLamp = box(2.6, 0.035, 0.05, G.warm); winLamp.position.set(0, 2.16, winZ + 0.1); K.add(winLamp);
+  const winLampH = box(2.7, 0.06, 0.1, M.darkSteel); winLampH.position.set(0, 2.195, winZ + 0.09); K.add(winLampH);
   const winFrameT = box(3.5, 0.1, 0.14, M.darkSteel); winFrameT.position.set(0, 2.24, 1.32); K.add(winFrameT);
   const winFrameB = box(3.5, 0.3, 0.2, M.wood); winFrameB.position.set(0, 1.0, 1.38); K.add(winFrameB);
   for (const s of [-1, 1]) { const fp = box(0.12, 1.5, 0.16, M.darkSteel); fp.position.set(s * 1.72, 1.55, 1.32); K.add(fp); }
-  // silhouettes inside window: shelves & bottles
-  for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.4), new THREE.MeshBasicMaterial({ color: ['#3a2412', '#22344a', '#4a2222', '#2a3a22'][i % 4] })); b.position.set(-1.35 + i * 0.54, 1.55, 1.345); K.add(b); }
-  const shelfLine = box(3.2, 0.03, 0.02, new THREE.MeshBasicMaterial({ color: '#4a2c14' })); shelfLine.position.set(0, 1.72, 1.34); K.add(shelfLine);
+  // a mullion in the middle of the window + rivets on the frame
+  const mull = box(0.06, 1.12, 0.05, M.darkSteel); mull.position.set(-0.5, 1.62, winZ + 0.1); K.add(mull);
+  for (let i = 0; i < 7; i++) { const rv = sph(0.016, 6, 5, M.steel); rv.position.set(-1.5 + i * 0.5, 2.24, 1.395); K.add(rv); }
+  // goods on the outside ledge (jar of coins, cans, a folded rag)
+  const lJar = mkJar(M); lJar.position.set(0.92, 1.06, 1.5); lJar.scale.setScalar(0.9); K.add(lJar);
+  for (const [x, t, c] of [[0.48, 'СУП', '#c98a1e'], [0.33, 'ЕДА', '#b8322a']]) { const cn = mkCan(M, t, c); cn.position.set(x, 1.06, 1.52); K.add(cn); }
+  const lTape = mkTapeRoll(M); lTape.position.set(-1.25, 1.06, 1.5); K.add(lTape); const lTape2 = mkTapeRoll(M); lTape2.position.set(-1.23, 1.11, 1.515); K.add(lTape2);
   // counter ledge outside
   const ledge = box(3.4, 0.08, 0.34, M.wood); ledge.position.set(0, 1.02, 1.52); K.add(ledge);
   // awning (striped, sloped) + huge sign
@@ -267,10 +306,14 @@ export function makeKioskExt(M, G, makeTower) {
   const awning = box(4.5, 0.07, 0.95, awnMat); awning.position.set(0, 2.42, 1.72); awning.rotation.x = 0.32; K.add(awning);
   const awnFront = box(4.5, 0.3, 0.05, awnMat); awnFront.position.set(0, 2.22, 2.14); K.add(awnFront);
   // neon sign on roof "ЛАРЁК 24"
-  const signBack = box(4.2, 0.92, 0.14, M.darkSteel); signBack.position.set(0, 3.62, 0.9); K.add(signBack);
-  for (const s of [-1.6, 1.6]) { const post = box(0.08, 0.5, 0.08, M.darkSteel); post.position.set(s, 3.2, 0.9); K.add(post); }
-  const signFace = gplane(4.0, 0.82, ART.neonCanvas('ЛАРЁК 24', '#ffd45c', { bg: '#120d18', border: '#ffcf5a', w: 1024, h: 220, px: 150, pad: 0.9 })); signFace.position.set(0, 3.62, 0.98); K.add(signFace);
-  const signSub = gplane(3.9, 0.3, ART.neonCanvas('ВОДА • ЕДА • ИЗОЛЕНТА • БОТИНКИ', '#5ff2ff', { bg: '#0c0a14', w: 1024, h: 96, px: 60 })); signSub.position.set(0, 3.62, 0.985); signSub.position.y = 3.36; K.add(signSub);
+  const signBack = box(4.3, 1.12, 0.14, M.darkSteel); signBack.position.set(0, 3.72, 0.9); K.add(signBack);
+  for (const s of [-1.6, 1.6]) { const post = box(0.08, 0.3, 0.08, M.darkSteel); post.position.set(s, 3.2, 0.9); K.add(post); }
+  const signFace = gplane(4.0, 0.78, ART.neonCanvas('ЛАРЁК 24', '#ffd45c', { bg: '#120d18', border: '#ffcf5a', w: 1024, h: 200, px: 150, pad: 0.9 })); signFace.position.set(0, 3.82, 0.98); K.add(signFace);
+  const signSub = gplane(3.7, 0.22, ART.neonCanvas('ВОДА • ЕДА • ИЗОЛЕНТА • БОТИНКИ', '#5ff2ff', { bg: '#0c0a14', w: 1024, h: 64, px: 52 })); signSub.position.set(0, 3.3, 0.985); K.add(signSub);
+  // small roofline details: gutter, corner brackets, cable from the sign down the wall
+  const gutter = box(4.5, 0.07, 0.09, M.rust); gutter.position.set(0, 3.12, 1.42); K.add(gutter);
+  for (const s of [-1.9, 1.9]) { const gl = box(0.12, 0.2, 0.12, M.rust); gl.position.set(s, 3.2, 1.36); K.add(gl); }
+  g.add(tube([[-1.7, 3.98, 0.9], [-2.02, 3.9, 1.1], [-2.16, 3.2, 1.38], [-2.12, 2.5, 1.42]], 0.025, M.rubber, 14));
   // side decal + pipes + AC unit + satellite dish
   const p1 = meshPlane(0.6, 0.85, ART.posterLayerCanvas()); p1.position.set(2.206, 1.9, 0.3); p1.rotation.y = Math.PI / 2; K.add(p1);
   const p2 = meshPlane(0.6, 0.8, ART.posterTopCanvas()); p2.position.set(-2.206, 1.9, 0.2); p2.rotation.y = -Math.PI / 2; K.add(p2);

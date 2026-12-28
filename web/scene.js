@@ -389,9 +389,21 @@ function audit(shot, sec, f) {
         const px = (tmpC.x + 1) * 0.5 * W, py = (1 - tmpC.y) * 0.5 * H;
         x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
       }
-      // characters must stand clear of the caption band (y 1470..1710) unless the plan is a marked close-up
-      if (!behind && y1 > 1490 && y0 < 1460) issues.push(`caption-band ${c.who} y=${y0.toFixed(0)}..${y1.toFixed(0)}`);
-      if (!behind && y1 > 1490 && y0 >= 1460) issues.push(`caption-hidden ${c.who} top=${y0.toFixed(0)}`);
+      // captions must never cover the character's head / face (caption band y 1460..1720).
+      // The head zone is the top band of the card (y 1.14..1.66 m of the 1.95 m card); the
+      // lower body may run behind the lower-third captions in medium shots, as in the reference.
+      let hy0 = 1e9, hy1 = -1e9, hbehind = false;
+      for (const [dx, dy] of [[-0.46, 1.14], [0.46, 1.14], [-0.46, VIS_TOP], [0.46, VIS_TOP]]) {
+        tmpC.set(dx * sc, dy * sc, 0); g.localToWorld(tmpC);
+        if (tmpC.clone().sub(camPos).dot(fwd) < 0.15) hbehind = true;
+        tmpC.project(camera);
+        const py = (1 - tmpC.y) * 0.5 * H;
+        hy0 = Math.min(hy0, py); hy1 = Math.max(hy1, py);
+      }
+      const bandTop = 1460, bandBot = 1720;
+      if (!hbehind && hy1 > bandTop && hy0 < bandBot) issues.push(`caption-band ${c.who} head y=${hy0.toFixed(0)}..${hy1.toFixed(0)}`);
+      if (!hbehind && hy0 >= bandBot) issues.push(`caption-hidden ${c.who} head top=${hy0.toFixed(0)}`);
+      if (!hbehind && hy0 > H - 20) issues.push(`head-offscreen ${c.who} head y=${hy0.toFixed(0)}..${hy1.toFixed(0)}`);
       if (!behind && y0 < 760 && y1 < 1100) issues.push(`actor-too-high/tiny ${c.who} y=${y0.toFixed(0)}..${y1.toFixed(0)}`);
     }
   }
