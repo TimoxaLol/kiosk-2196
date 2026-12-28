@@ -143,17 +143,17 @@ export function makeTop(M, G) {
   const pedGlow = box(1.2, 0.03, 1.0, G.neonYellow); pedGlow.position.set(0, 0.02, -0.9); g.add(pedGlow);
 
   // giant hologram: "КТО ТЫ?" ring + panel
-  const holoG = grp(); holoG.position.set(-1.75, 4.85, -4.05);
+  const holoG = grp(); holoG.position.set(0.02, 4.15, -4.05);
   const holoCv = (() => { const [c, x] = cvs(1024, 512); x.clearRect(0, 0, 1024, 512); const gr = x.createRadialGradient(512, 256, 30, 512, 256, 420); gr.addColorStop(0, 'rgba(255,220,120,0.34)'); gr.addColorStop(0.7, 'rgba(255,180,80,0.12)'); gr.addColorStop(1, 'rgba(255,180,80,0)'); x.fillStyle = gr; x.fillRect(0, 0, 1024, 512); x.strokeStyle = 'rgba(255,226,122,0.9)'; x.lineWidth = 10; x.beginPath(); x.ellipse(512, 256, 440, 190, 0, 0, 7); x.stroke(); x.lineWidth = 4; x.beginPath(); x.ellipse(512, 256, 400, 160, 0, 0, 7); x.stroke(); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; x.fillStyle = i % 3 ? 'rgba(255,226,122,0.85)' : 'rgba(95,242,255,0.9)'; x.fillRect(512 + Math.cos(a) * 420 - 8, 256 + Math.sin(a) * 180 - 8, 16, 16); } drawFitted(x, 'КТО ТЫ?', 512, 236, 720, 150, { color: '#fff3c4' }); drawFitted(x, 'РЕШАЕМ МЫ • СЛОЙ 1', 512, 350, 680, 46, { color: '#5ff2ff', weight: 800 }); return c; })();
-  const holo = gplane(3.0, 1.5, holoCv, { transparent: true }); holoG.add(holo);
+  const holo = gplane(2.5, 1.25, holoCv, { transparent: true }); holoG.add(holo);
   // hologram frame: a thin cyan projector frame with corner brackets (keeps it clearly a screen, not a sky overlay)
-  const holoFrame = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.66), new THREE.MeshBasicMaterial({ map: mkTex((() => { const [c, x] = cvs(512, 256); x.clearRect(0, 0, 512, 256); x.strokeStyle = 'rgba(95,242,255,0.85)'; x.lineWidth = 7; const L = 44; for (const [cx, cy, sx, sy] of [[10, 10, 1, 1], [502, 10, -1, 1], [10, 246, 1, -1], [502, 246, -1, -1]]) { x.beginPath(); x.moveTo(cx + sx * L, cy); x.lineTo(cx, cy); x.lineTo(cx, cy + sy * L); x.stroke(); } return c; })(), { repeat: false }), transparent: true, depthWrite: false })); holoFrame.position.z = -0.01; holoG.add(holoFrame);
-  const holoRing = torus(0.78, 0.03, G.neonYellow, 8, 40); holoRing.position.set(0, 0, 0.06); holoG.add(holoRing);
-  const holoRing2 = torus(0.46, 0.024, G.neonCyan, 8, 36); holoRing2.position.set(0, 0, 0.07); holoG.add(holoRing2);
+  const holoFrame = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.4), new THREE.MeshBasicMaterial({ map: mkTex((() => { const [c, x] = cvs(512, 256); x.clearRect(0, 0, 512, 256); x.strokeStyle = 'rgba(95,242,255,0.85)'; x.lineWidth = 7; const L = 44; for (const [cx, cy, sx, sy] of [[10, 10, 1, 1], [502, 10, -1, 1], [10, 246, 1, -1], [502, 246, -1, -1]]) { x.beginPath(); x.moveTo(cx + sx * L, cy); x.lineTo(cx, cy); x.lineTo(cx, cy + sy * L); x.stroke(); } return c; })(), { repeat: false }), transparent: true, depthWrite: false })); holoFrame.position.z = -0.01; holoG.add(holoFrame);
+  const holoRing = torus(0.62, 0.026, G.neonYellow, 8, 40); holoRing.position.set(0, 0, 0.06); holoG.add(holoRing);
+  const holoRing2 = torus(0.37, 0.02, G.neonCyan, 8, 36); holoRing2.position.set(0, 0, 0.07); holoG.add(holoRing2);
   // projector mast + emitter head under the hologram
-  const holoMast = cyl(0.035, 0.05, 1.9, 10, M.darkSteel); holoMast.position.set(-1.75, 3.0, -4.05); g.add(holoMast);
-  const holoEmit = box(0.42, 0.1, 0.3, M.darkSteel); holoEmit.position.set(-1.75, 3.96, -4.05); g.add(holoEmit);
-  const holoLens = cyl(0.07, 0.07, 0.02, 14, G.neonCyan); holoLens.position.set(-1.75, 4.02, -4.05); g.add(holoLens);
+  const holoMast = cyl(0.035, 0.05, 3.3, 10, M.darkSteel); holoMast.position.set(0.02, 1.65, -4.05); g.add(holoMast);
+  const holoEmit = box(0.42, 0.1, 0.3, M.darkSteel); holoEmit.position.set(0.02, 3.36, -4.05); g.add(holoEmit);
+  const holoLens = cyl(0.07, 0.07, 0.02, 14, G.neonCyan); holoLens.position.set(0.02, 3.42, -4.05); g.add(holoLens);
   g.add(holoG);
 
   // luxury props: champagne table with ice bucket + bottle + glasses (right), golden globe (left)
@@ -181,7 +181,7 @@ export function makeTop(M, G) {
   return {
     group: g,
     update(sec) {
-      holoG.position.y = 4.85 + Math.sin(sec * 0.9) * 0.045;
+      holoG.position.y = 4.15 + Math.sin(sec * 0.9) * 0.035;
       holoRing.rotation.z = sec * 0.5; holoRing2.rotation.z = -sec * 0.8;
       motes.forEach(o => { o.m.position.y = o.y0 + Math.sin(sec * o.sp + o.ph) * 0.25; o.m.position.x += Math.sin(sec * 0.3 + o.ph) * 0.0006; });
       globe.rotation.y = sec * 0.4;

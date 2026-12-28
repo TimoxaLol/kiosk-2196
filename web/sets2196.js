@@ -159,12 +159,13 @@ export function makeKiosk(M, G) {
   const topTrim = box(cw + 0.2, 0.035, 0.05, M.brass); topTrim.position.set(0, ch + 0.012, cz + cd / 2 + 0.125); g.add(topTrim);
   // hazard kick strip + rubber mat
   const kick = box(cw, 0.12, 0.02, M.hazard); kick.position.set(0, 0.06, cz + cd / 2 + 0.012); g.add(kick);
-  // small price tags riveted along the counter front (each tag fully readable; no giant cropped banner)
-  for (const [t, x] of [['ВОДА 5', -1.62], ['ЕДА 12', -1.08], ['ИЗОЛЕНТА 8', -0.5], ['БОТИНКИ 40', 0.16]]) {
-    const p = gplane(0.46, 0.1725, ART.labelCanvas(t, { w: 512, h: 192, bg: '#f4ecd8', fg: '#241a12', border: '#241a12', bw: 10, px: 76 }));
-    p.position.set(x, 0.76, cz + cd / 2 + 0.012); g.add(p);
-    for (const sx of [-0.19, 0.19]) { const riv = sph(0.012, 6, 5, M.steel); riv.position.set(x + sx, 0.76, cz + cd / 2 + 0.016); g.add(riv); }
-  }
+  // counter front stays calm and dark (the lower-third captions sit here); detail is low-contrast:
+  // panel seams, a small louvered vent and a recessed handle on the right side.
+  for (const sx of [-0.72, 0.72]) { const seam = box(0.014, 0.86, 0.008, M.blackMatte); seam.position.set(sx, 0.55, cz + cd / 2 + 0.004); g.add(seam); }
+  for (let i = 0; i < 5; i++) { const slat = box(0.46, 0.018, 0.012, M.darkSteel); slat.position.set(0.36, 0.70 + i * 0.032, cz + cd / 2 + 0.006); g.add(slat); }
+  const ventFrame = box(0.52, 0.2, 0.006, M.blackMatte); ventFrame.position.set(0.36, 0.766, cz + cd / 2 + 0.002); g.add(ventFrame);
+  const handle = box(0.34, 0.035, 0.03, M.brass); handle.position.set(1.02, 0.82, cz + cd / 2 + 0.02); g.add(handle);
+  for (const hx of [0.87, 1.17]) { const hb = box(0.03, 0.08, 0.03, M.brass); hb.position.set(hx, 0.84, cz + cd / 2 + 0.012); g.add(hb); }
   // thin brass trim line + emergency stop button + rivet row on the counter front
   const frontTrim = box(cw, 0.022, 0.02, M.brass); frontTrim.position.set(0, 0.95, cz + cd / 2 + 0.01); g.add(frontTrim);
   for (let i = 0; i < 12; i++) { const rv = sph(0.014, 6, 5, M.steel); rv.position.set(-1.65 + i * 0.3, 0.9, cz + cd / 2 + 0.014); g.add(rv); }
