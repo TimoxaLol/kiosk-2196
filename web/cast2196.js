@@ -170,6 +170,25 @@ function drawArm(g, S, H, C, side, opt = {}) {
   // upper arm + forearm
   seg(g, S, E, 31, 27, sleeve, 10);
   seg(g, E, W, 27, 24, sleeve, 10);
+  // cloth tailoring (clipped to the sleeve): elbow wear patch + elbow crease folds, outer seam
+  // with stitch dashes, and a fine twill weave so the sleeves read as fabric, not plastic tubes
+  g.save(); capsule(g, S, E, 31, 27); g.clip();
+  const ep = g.createRadialGradient(E[0] - 6, E[1] - 6, 2, E[0], E[1], 30);
+  ep.addColorStop(0, 'rgba(255,255,255,0.16)'); ep.addColorStop(0.55, 'rgba(255,255,255,0.04)'); ep.addColorStop(1, 'rgba(0,0,0,0.14)');
+  g.fillStyle = ep; g.beginPath(); g.ellipse(E[0], E[1], 30, 27, 0, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(21,18,28,0.26)'; g.lineWidth = 4;
+  for (let i = 0; i < 9; i++) { const t = i / 9; g.beginPath(); g.moveTo(S[0] + (E[0] - S[0]) * t - 20, S[1] + (E[1] - S[1]) * t - 16); g.lineTo(S[0] + (E[0] - S[0]) * t + 24, S[1] + (E[1] - S[1]) * t + 20); g.stroke(); }
+  const sdx = E[0] - S[0], sdy = E[1] - S[1], sl = Math.hypot(sdx, sdy) || 1;
+  const snx = -sdy / sl, sny = sdx / sl;
+  const sside = (snx * 0.55 + sny * 0.83) > 0 ? 1 : -1; // seam on the shadow side
+  g.strokeStyle = 'rgba(21,18,28,0.34)'; g.lineWidth = 4; g.setLineDash([8, 7]);
+  g.beginPath(); g.moveTo(S[0] + snx * 19 * sside, S[1] + sny * 19 * sside); g.lineTo(E[0] + snx * 17 * sside, E[1] + sny * 17 * sside); g.stroke(); g.setLineDash([]);
+  g.restore();
+  g.save(); capsule(g, E, W, 27, 24); g.clip();
+  for (const t of [0.18, 0.42, 0.66]) { g.strokeStyle = 'rgba(21,18,28,0.20)'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(E[0] + (W[0] - E[0]) * t - 16 * sny, E[1] + (W[1] - E[1]) * t + 16 * snx); g.quadraticCurveTo(E[0] + (W[0] - E[0]) * (t + 0.06), E[1] + (W[1] - E[1]) * (t + 0.06), E[0] + (W[0] - E[0]) * (t + 0.04) + 16 * sny, E[1] + (W[1] - E[1]) * (t + 0.04) - 16 * snx); g.stroke(); }
+  g.strokeStyle = 'rgba(21,18,28,0.30)'; g.lineWidth = 4; g.setLineDash([8, 7]);
+  g.beginPath(); g.moveTo(E[0] + snx * 16 * sside, E[1] + sny * 16 * sside); g.lineTo(W[0] + snx * 14 * sside, W[1] + sny * 14 * sside); g.stroke(); g.setLineDash([]);
+  g.restore();
   // inner elbow crease (short ink line on the body side of the elbow)
   const ex = E[0], ey = E[1];
   const bx = E[0] - (W[0] - E[0]) * 0.30 + (E[0] - S[0]) * 0.10, by = E[1] - (W[1] - E[1]) * 0.30 + (E[1] - S[1]) * 0.10;
@@ -182,6 +201,7 @@ function drawArm(g, S, H, C, side, opt = {}) {
   const cg = g.createLinearGradient(0, -30, 0, 30); cg.addColorStop(0, shade(cuff, 0.40)); cg.addColorStop(0.5, cuff); cg.addColorStop(1, shade(cuff, -0.34));
   g.fillStyle = cg; rr(g, -8.5, -29, 17, 58, 8); g.fill();
   g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 4; g.beginPath(); g.moveTo(-3, -22); g.lineTo(-3, 22); g.stroke();
+  g.strokeStyle = 'rgba(21,18,28,0.42)'; g.lineWidth = 3; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(5, -25); g.lineTo(5, 25); g.stroke(); g.setLineDash([]);
   g.restore();
   // mitten hand
   drawMitten(g, Hc[0], Hc[1], ang, col, side === 'R' ? 1 : -1);
@@ -193,6 +213,14 @@ function drawLeg(g, cx, s, C) {
   const pants = C.pants || '#2c2f3c', boot = C.boots || '#2a1d14';
   // trouser leg (starts hidden under the coat hem)
   seg(g, [cx - s * 2, 800], [cx + s * 3, 906], 39, 34, pants, 11);
+  // knee wear patch (soft lighter oval) + side seam stitching
+  g.save(); capsule(g, [cx - s * 2, 800], [cx + s * 3, 906], 39, 34); g.clip();
+  const kw = g.createRadialGradient(cx - 8, 842, 2, cx - 4, 848, 36); kw.addColorStop(0, 'rgba(255,255,255,0.16)'); kw.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = kw; g.beginPath(); g.ellipse(cx - 4, 848, 34, 26, 0, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.20)'; g.lineWidth = 3.4;
+  for (const yy of [822, 846, 870]) { g.beginPath(); g.moveTo(cx - 30 + s * 3, yy); g.quadraticCurveTo(cx + s * 2, yy + 9, cx + 30 + s * 3, yy); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 3; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(cx - 26, 806); g.lineTo(cx - 24 + s * 5, 900); g.stroke(); g.setLineDash([]);
+  g.restore();
   // trouser crease
   g.strokeStyle = 'rgba(0,0,0,0.26)'; g.lineWidth = 5; g.lineCap = 'round';
   g.beginPath(); g.moveTo(cx + s * 2, 830); g.lineTo(cx + s * 6, 896); g.stroke();
@@ -232,6 +260,11 @@ function drawLeg(g, cx, s, C) {
   g.beginPath(); g.moveTo(tx, top + 18); g.quadraticCurveTo(tx + s * 14, bot - 24, tx - s * 4, bot - 14); g.stroke();
   // gloss
   g.fillStyle = 'rgba(255,255,255,0.26)'; g.beginPath(); g.ellipse(cx - 18 + ox * 0.4, top + 18, 16, 6, -0.25, 0, 7); g.fill();
+  // scuffs + dust kicked up on the toe and heel
+  let ds = (cx * 13 + 7) | 0; const dr = () => ((ds = (ds * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${150 + dr() * 60},${130 + dr() * 50},${100 + dr() * 40},${0.10 + dr() * 0.16})`; const dxp = cx + (dr() - 0.5) * bw * 1.7 + ox * 0.6, dyp = bot - 6 - dr() * 22; g.beginPath(); g.ellipse(dxp, dyp, 3 + dr() * 7, 1.4 + dr() * 2.4, dr() * 1.2, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(225,215,200,0.30)'; g.lineWidth = 3.4; g.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const x0 = cx - 30 + dr() * 40, y0 = top + 26 + dr() * 22; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + 10 + dr() * 12, y0 + 5); g.stroke(); }
   g.restore();
   // laces
   g.strokeStyle = 'rgba(255,253,247,0.55)'; g.lineWidth = 5; g.lineCap = 'round';
@@ -443,6 +476,17 @@ export function drawCast(g, who, o = {}, f = 0) {
   g.beginPath(); g.moveTo(542, 392); g.quadraticCurveTo(556, 620, 548, 876); g.stroke();
   g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 4;
   g.beginPath(); g.moveTo(368, 400); g.quadraticCurveTo(354, 620, 362, 870); g.stroke();
+  // woven cloth: fine diagonal twill hatch (two interleaved passes), side wear, hem stitching
+  for (let k = 0; k < 44; k++) {
+    const x = 286 + k * 7.6;
+    g.strokeStyle = 'rgba(255,255,255,0.050)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, 384); g.lineTo(x + 24, 872); g.stroke();
+    g.strokeStyle = 'rgba(0,0,0,0.085)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x + 11, 384); g.lineTo(x + 35, 872); g.stroke();
+  }
+  // brushed wear where sleeves rub the coat sides
+  for (const s of [-1, 1]) { const wg = g.createRadialGradient(450 + s * 140, 610, 4, 450 + s * 140, 610, 90); wg.addColorStop(0, 'rgba(255,255,255,0.10)'); wg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = wg; g.fillRect(450 + s * 140 - 90, 520, 180, 180); }
+  // hem double-stitch (dashed) following the bottom curve
+  g.strokeStyle = 'rgba(255,255,255,0.20)'; g.lineWidth = 3; g.setLineDash([9, 7]);
+  g.beginPath(); g.moveTo(300, 818); g.quadraticCurveTo(450, 852, 600, 818); g.stroke(); g.setLineDash([]);
   // V-neck edge + collar wings
   ink(g, 7); g.beginPath(); g.moveTo(386, 382); g.lineTo(450, 548); g.lineTo(514, 382); g.stroke();
   for (const s of [-1, 1]) {
@@ -469,6 +513,17 @@ export function drawCast(g, who, o = {}, f = 0) {
     g.fillStyle = 'rgba(255,255,255,0.13)'; g.fillRect(382, 524, 16, 380);
     g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(524, 524, 44, 380);
     g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 4; g.setLineDash([10, 9]); g.beginPath(); g.moveTo(356, 542); g.lineTo(544, 542); g.stroke(); g.setLineDash([]);
+    // hem double-stitch, stitched patch, and a few work stains (deterministic per character)
+    g.strokeStyle = 'rgba(255,255,255,0.20)'; g.lineWidth = 3; g.setLineDash([8, 6]);
+    g.beginPath(); g.moveTo(342, 884); g.lineTo(558, 884); g.stroke(); g.setLineDash([]);
+    const ap = who === 'worker' ? [430, 610] : who === 'accountant' ? [512, 800] : [380, 640];
+    g.save(); g.translate(ap[0], ap[1]); g.rotate(who === 'accountant' ? -0.08 : 0.06);
+    g.fillStyle = 'rgba(255,255,255,0.10)'; rr(g, -30, -24, 60, 48, 6); g.fill();
+    g.strokeStyle = 'rgba(21,18,28,0.42)'; g.lineWidth = 3.4; g.setLineDash([6, 5]); rr(g, -30, -24, 60, 48, 6); g.stroke(); g.setLineDash([]); g.restore();
+    let stn = (who.length * 977 + 31) | 0; const sr = () => ((stn = (stn * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < 7; i++) { const sx = 352 + sr() * 196, sy = 556 + sr() * 300, rr2 = 8 + sr() * 20; const sg2 = g.createRadialGradient(sx, sy, 0, sx, sy, rr2); sg2.addColorStop(0, `rgba(20,12,8,${0.14 + sr() * 0.10})`); sg2.addColorStop(1, 'rgba(20,12,8,0)'); g.fillStyle = sg2; g.beginPath(); g.ellipse(sx, sy, rr2, rr2 * (0.5 + sr() * 0.4), sr() * 3, 0, 7); g.fill(); }
+    // weave hatch on the apron too
+    for (let k = 0; k < 26; k++) { const x = 336 + k * 8.6; g.strokeStyle = 'rgba(255,255,255,0.045)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 524); g.lineTo(x + 18, 900); g.stroke(); }
     g.restore();
     apronPath(); ink(g, 11); g.stroke();
     for (const s of [-1, 1]) { g.fillStyle = '#d9c07a'; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.arc(450 + s * 82, 533, 8, 0, 7); g.fill(); g.stroke(); }

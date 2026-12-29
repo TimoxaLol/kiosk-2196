@@ -122,4 +122,50 @@ export const SPLAT_PAINT = {
     for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(${190 + rnd() * 50},${150 + rnd() * 50},${30 + rnd() * 40},${0.15 + rnd() * 0.35})`; g.save(); g.translate(rnd() * w, rnd() * h); g.rotate(rnd() * 3); g.fillRect(-30 - rnd() * 50, -6, 60 + rnd() * 100, 8 + rnd() * 10); g.restore(); }
     for (let k = 0; k < 600; k++) { const v = 30 + rnd() * 50; g.fillStyle = `rgba(${v},${v - 6},${v + 8},0.35)`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 10, 1 + rnd() * 4); }
   },
+
+  concrete(g, w, h) { // power-trowelled workshop concrete: warm-grey slabs, expansion joints, hairline cracks, tyre scuffs
+    g.fillStyle = '#4c5668'; g.fillRect(0, 0, w, h);
+    let s = 313; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let k = 0; k < 90; k++) { const x = rnd() * w, y = rnd() * h, rad = 20 + rnd() * 130; const gr = g.createRadialGradient(x, y, 0, x, y, rad); const dk = rnd() > 0.5; gr.addColorStop(0, dk ? `rgba(26,32,46,${0.16 + rnd() * 0.14})` : `rgba(150,168,192,${0.10 + rnd() * 0.10})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+    for (let k = 0; k < 2600; k++) { const v = 60 + rnd() * 80; g.fillStyle = `rgba(${v},${v + 12},${v + 24},${0.10 + rnd() * 0.14})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2.2, 1 + rnd() * 2.2); }
+    g.strokeStyle = 'rgba(16,20,30,0.62)'; g.lineWidth = 3.5;
+    for (let k = 0; k <= 2; k++) { g.beginPath(); g.moveTo(k * w / 2, 0); g.lineTo(k * w / 2, h); g.moveTo(0, k * h / 2); g.lineTo(w, k * h / 2); g.stroke(); }
+    g.strokeStyle = 'rgba(170,186,206,0.22)'; g.lineWidth = 1.4;
+    for (let k = 0; k <= 2; k++) { g.beginPath(); g.moveTo(k * w / 2 + 3, 0); g.lineTo(k * w / 2 + 3, h); g.moveTo(0, k * h / 2 + 3); g.lineTo(w, k * h / 2 + 3); g.stroke(); }
+    g.strokeStyle = 'rgba(12,16,24,0.45)'; g.lineWidth = 1.6;
+    for (let k = 0; k < 9; k++) { g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y); for (let q = 0; q < 6; q++) { x += (rnd() - 0.5) * 70; y += (rnd() - 0.5) * 70; g.lineTo(x, y); } g.stroke(); }
+    for (let k = 0; k < 5; k++) { g.strokeStyle = `rgba(14,14,20,${0.25 + rnd() * 0.2})`; g.lineWidth = 8 + rnd() * 10; g.lineCap = 'round'; g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.quadraticCurveTo(x + 40 + rnd() * 60, y + (rnd() - 0.5) * 60, x + 90 + rnd() * 90, y + (rnd() - 0.5) * 80); g.stroke(); }
+  },
+  oilStain(g, w, h) { // spilled machine oil: near-black, smooth, faint rainbow sheen
+    g.fillStyle = '#0a0c12'; g.fillRect(0, 0, w, h);
+    let s = 881; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let k = 0; k < 14; k++) { const x = rnd() * w, y = rnd() * h, rx = 14 + rnd() * 44, ry = 8 + rnd() * 22; g.save(); g.translate(x, y); g.rotate(rnd() * 3); g.fillStyle = `rgba(${20 + rnd() * 30},${30 + rnd() * 40},${60 + rnd() * 70},0.22)`; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.3); g.fill(); g.restore(); }
+    for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(${100 + rnd() * 80},${120 + rnd() * 80},${160 + rnd() * 80},0.10)`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 3 + rnd() * 12, 1 + rnd() * 4, rnd() * 3, 0, 6.3); g.fill(); }
+  },
+  terrazzo(g, w, h) { // polished dark terrazzo with brass divider strips and marble chips
+    g.fillStyle = '#3b3646'; g.fillRect(0, 0, w, h);
+    let s = 577; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const chips = ['#d8cbb4', '#8f7f78', '#6e6a86', '#b9a37c', '#5a6a7a', '#e9dfd0'];
+    for (let k = 0; k < 1500; k++) { const c = chips[Math.floor(rnd() * chips.length)]; g.fillStyle = c; g.globalAlpha = 0.35 + rnd() * 0.4; const x = rnd() * w, y = rnd() * h, r = 1.5 + rnd() * 5; g.beginPath(); g.moveTo(x + r, y); for (let q = 1; q < 5; q++) { const a = q / 5 * 6.283 + rnd() * 0.5; g.lineTo(x + Math.cos(a) * r * (0.6 + rnd() * 0.6), y + Math.sin(a) * r * (0.6 + rnd() * 0.6)); } g.closePath(); g.fill(); }
+    g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(196,150,70,0.85)'; g.lineWidth = 3;
+    for (let k = 0; k <= 2; k++) { g.beginPath(); g.moveTo(k * w / 2, 0); g.lineTo(k * w / 2, h); g.moveTo(0, k * h / 2); g.lineTo(w, k * h / 2); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(0, 0, w, 6); g.fillRect(0, 0, 6, h);
+  },
+  carpetRed(g, w, h) { // official red runner carpet: velvet pile noise + gold border stripes
+    g.fillStyle = '#7c1524'; g.fillRect(0, 0, w, h);
+    let s = 733; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let k = 0; k < 4200; k++) { const v = rnd(); g.fillStyle = v > 0.5 ? `rgba(170,40,50,${0.12 + rnd() * 0.16})` : `rgba(40,6,12,${0.14 + rnd() * 0.2})`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 3, 1.4 + rnd() * 2); }
+    g.fillStyle = '#c9a04a'; g.fillRect(0, 10, w, 9); g.fillRect(0, h - 19, w, 9);
+    g.fillStyle = 'rgba(255,230,170,0.45)'; g.fillRect(0, 13, w, 2); g.fillRect(0, h - 16, w, 2);
+    g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10);
+  },
+  wornTile(g, w, h) { // scuffed service-hall lino tiles: dark slate squares, grout, heel marks
+    g.fillStyle = '#2c3242'; g.fillRect(0, 0, w, h);
+    let s = 929; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const v = 40 + Math.floor(rnd() * 22); g.fillStyle = `rgb(${v},${v + 6},${v + 18})`; g.fillRect(i * w / 4 + 3, j * h / 4 + 3, w / 4 - 6, h / 4 - 6); }
+    g.strokeStyle = 'rgba(10,12,20,0.7)'; g.lineWidth = 4; for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(k * w / 4, 0); g.lineTo(k * w / 4, h); g.moveTo(0, k * h / 4); g.lineTo(w, k * h / 4); g.stroke(); }
+    for (let k = 0; k < 700; k++) { const v = 60 + rnd() * 70; g.fillStyle = `rgba(${v},${v},${v + 16},${0.08 + rnd() * 0.10})`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 5, 1 + rnd() * 2); }
+    for (let k = 0; k < 10; k++) { g.strokeStyle = `rgba(8,8,14,${0.22 + rnd() * 0.2})`; g.lineWidth = 6 + rnd() * 8; g.lineCap = 'round'; g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.quadraticCurveTo(x + 30 + rnd() * 46, y + (rnd() - 0.5) * 50, x + 70 + rnd() * 70, y + (rnd() - 0.5) * 60); g.stroke(); }
+  },
 };

@@ -5,6 +5,7 @@ import * as ART from './art2196.js';
 import { makeMats, mkBottle, mkCan, mkTapeRoll, mkBoot, mkCarton, mkCardboardBox, mkCrate, mkJar, mkPistol, mkBundle, mkCart, mkCableBundle } from './props2196.js';
 import { detailKiosk, detailKioskExt } from './detail2196.js';
 import { splatMat, SPLAT_PAINT } from './splat2196.js';
+import { grammarTower } from './grammar2196.js';
 
 const clone = (o) => o.clone(true);
 export function gplane(w, h, canvas, opt = {}) {
@@ -364,8 +365,15 @@ export function makeKioskExt(M, G, makeTower) {
   const cab = (a, b, sag, mat) => { const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t) - Math.sin(t * Math.PI) * sag, lerp(a[2], b[2], t)]); } g.add(tube(pts, 0.025, mat, 24)); };
   cab([-6, 5.2, -2], [6, 5.6, -3], 0.9, M.rubber); cab([-5, 6.0, 1], [5.5, 5.4, -1], 0.7, M.rubber); cab([-3.2, 4.6, 2.2], [3.4, 4.6, 3.4], 0.5, M.copper);
   // distant towers (far layer, cooler) + mid buildings
+  // shape-grammar skyline: every distant tower is built from setback tiers, cornice slabs, corner
+  // pilasters, roof tanks / AC boxes / crowns, spires and service pipes — with per-tier facade
+  // canvases (window rhythm, lit/unlit variation, sills, string courses, silhouettes inside windows).
+  const nightPal = ['#ffd27a', '#ffbe5a', '#ffe7b0', '#7fe6ff', '#ff8fc0'];
   for (const [x, z, w, h, d, seed, opt] of [[-8, -9, 6, 26, 6, 11, { lit: 0.45 }], [7, -12, 7, 34, 7, 12, { lit: 0.5 }], [-2, -18, 8, 44, 8, 13, { lit: 0.4, pal: ['#ffd27a', '#ffbe5a', '#7fe6ff'] }], [14, -20, 9, 52, 8, 14, { lit: 0.45 }], [-15, -16, 9, 38, 8, 15, { lit: 0.4 }], [1, -30, 12, 70, 10, 16, { lit: 0.35 }], [-24, -6, 7, 22, 8, 17, { lit: 0.4 }], [24, -5, 8, 24, 8, 18, { lit: 0.4 }]]) {
-    const t = makeTower(w, h, d, seed, { ...opt, style: 'ext' }); t.position.set(x, 0, z); g.add(t);
+    const t = grammarTower({ w, h, d, seed, style: 'ext', detail: 'far', lit: opt.lit ?? 0.42, pal: opt.pal || nightPal,
+      base: '#131a2e', top: '#1a2440', bottom: '#0c1220', side: '#161d30', trim: '#3a4a6a', trimCss: 'rgba(120,160,220,0.55)', frame: 'rgba(6,8,16,0.8)',
+      cols: 1.35, rows: 1.05, spire: 1.8 + (seed % 3), spireCol: seed % 2 ? '#ff6a5a' : '#5ff2ff', sign: true, signMat: seed % 2 ? G.neonCyan : G.neonPink, balconies: false });
+    t.position.set(x, 0, z); g.add(t);
   }
   // mid building flank left with big neon vertical sign
   const bL = makeTower(5, 13, 5, 31, { lit: 0.45, cols: 5, rows: 14 }); bL.position.set(-7.5, 0, 1.5); g.add(bL);

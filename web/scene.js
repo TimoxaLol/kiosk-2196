@@ -11,7 +11,7 @@ import { makeFactory, makeTop, makeAccounting } from './worldB2196.js';
 import { drawCast, POSE, EXPR } from './cast2196.js';
 import { talkShape } from './lipsync.js';
 import { buildEnvs, tuneEnvIntensity } from './env2196.js';
-import { cloudSkyTexture } from './sky2196.js';
+import { cloudSkyTexture, nightSkyTexture } from './sky2196.js';
 const blinkAt = (f, seed) => ((f + seed * 97) % 211) < 6;
 import { CAPS } from './captions.js';
 import { WORDS } from './words.js';
@@ -78,8 +78,8 @@ function gradBg(stops) {
 }
 const BG = {
   kiosk: new THREE.Color('#171226'),
-  kioskExt: gradBg([[0, '#0a0a1e'], [0.42, '#1b1436'], [0.68, '#3a1e4a'], [0.86, '#6a2a3a'], [1, '#1a1024']]),
-  city: gradBg([[0, '#070612'], [0.3, '#141030'], [0.55, '#2a1440'], [0.78, '#3a1428'], [1, '#120a14']]),
+  kioskExt: nightSkyTexture({ mode: 'street', glowAz: -0.9 }), // baked starfield + milky way + lit cloud banks
+  city: nightSkyTexture({ mode: 'city', glowAz: -1.2 }),      // + horizon porthole band of the megastructure
   pits: gradBg([[0, '#0c0812'], [0.35, '#2a1010'], [0.62, '#5a1e0c'], [0.85, '#c2491a'], [1, '#ff8a2a']]),
   factory: gradBg([[0, '#0a1622'], [0.5, '#173244'], [1, '#0c1a26']]),
   top: cloudSkyTexture(), // ray-marched volumetric golden-hour sky (baked once on CPU)

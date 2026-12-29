@@ -83,11 +83,32 @@ export function makeFactory(M, G) {
   const g = grp();
   const r = rng(1200);
   // shell
-  const floor = plane(30, 22, canvasMat('factoryFloor', 512, 512, (x) => {
-    x.fillStyle = '#3a4152'; x.fillRect(0, 0, 512, 512);
-    const rr = rng(52); for (let i = 0; i < 26; i++) { const xx = rr() * 512, yy = rr() * 512, rad = 40 + rr() * 120; const gr = x.createRadialGradient(xx, yy, 0, xx, yy, rad); gr.addColorStop(0, `rgba(${rr() > 0.5 ? '15,18,30' : '120,140,170'},${0.14 + rr() * 0.12})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(xx - rad, yy - rad, rad * 2, rad * 2); }
-    x.strokeStyle = 'rgba(12,14,24,0.5)'; x.lineWidth = 3; for (let k = 0; k <= 4; k++) { x.beginPath(); x.moveTo(k * 128, 0); x.lineTo(k * 128, 512); x.stroke(); x.beginPath(); x.moveTo(0, k * 128); x.lineTo(512, k * 128); x.stroke(); }
-  }, { repeat: true, rx: 7, ry: 5, roughness: 0.55, metalness: 0.25 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -1); g.add(floor);
+  // factory floor via splatting: trowelled concrete + glossy machine-oil spills + worn hazard paint
+  const facMask = (gg, w, h) => {
+    gg.fillStyle = 'rgb(255,0,0)'; gg.fillRect(0, 0, w, h);
+    const rr = rng(5252);
+    // oil pools under the machine line (upper part of the canvas = far z) and around robot pedestals
+    for (let k = 0; k < 16; k++) {
+      const cx = rr() * w, cy = h * (0.12 + rr() * 0.34), rx = 12 + rr() * 34, ry = 4 + rr() * 12;
+      const gr = gg.createRadialGradient(cx, cy, 0, cx, cy, rx);
+      gr.addColorStop(0, 'rgba(0,255,0,0.95)'); gr.addColorStop(0.55, 'rgba(0,255,0,0.5)'); gr.addColorStop(1, 'rgba(0,255,0,0)');
+      gg.fillStyle = gr; gg.save(); gg.translate(cx, cy); gg.scale(1, ry / rx); gg.beginPath(); gg.arc(0, 0, rx, 0, 6.3); gg.fill(); gg.restore();
+    }
+    // scuffed hazard paint drips/scrapes near the walkway lanes and around the conveyor
+    for (let k = 0; k < 18; k++) {
+      gg.save(); gg.translate(rr() * w, h * (0.4 + rr() * 0.45)); gg.rotate(rr() * 3.1);
+      gg.fillStyle = `rgba(0,0,255,${0.25 + rr() * 0.45})`; gg.fillRect(-12 - rr() * 30, -2 - rr() * 3, 24 + rr() * 60, 3 + rr() * 5); gg.restore();
+    }
+  };
+  const facFloorMat = splatMat('factoryFloor2', {
+    layers: [
+      { painter: SPLAT_PAINT.concrete, normalStrength: 2.0, scale: 11 },
+      { painter: SPLAT_PAINT.oilStain, normalStrength: 0.6, scale: 5 },
+      { painter: SPLAT_PAINT.wornPaint, normalStrength: 1.8, scale: 8 },
+    ],
+    mask: facMask, rough: [0.62, 0.07, 0.8], metalness: 0.0, normalScale: 0.6, tint: '#c8d4e6', env: 0.55,
+  });
+  const floor = plane(30, 22, facFloorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -1); g.add(floor);
   // safety lines on the floor
   for (const z of [0.9, -2.6]) { const ln = box(18, 0.015, 0.12, M.hazard); ln.position.set(0, 0.012, z); g.add(ln); }
   // back wall with tall factory windows
@@ -294,11 +315,29 @@ export function makeTop(M, G) {
 export function makeAccounting(M, G) {
   const g = grp();
   const r = rng(404);
-  const floor = plane(20, 14, canvasMat('accFloor', 512, 512, (x) => {
-    x.fillStyle = '#353c4c'; x.fillRect(0, 0, 512, 512);
-    const rr = rng(64); for (let i = 0; i < 24; i++) { const xx = rr() * 512, yy = rr() * 512, rad = 40 + rr() * 130; const gr = x.createRadialGradient(xx, yy, 0, xx, yy, rad); gr.addColorStop(0, `rgba(${rr() > 0.5 ? '20,10,14' : '120,130,150'},${0.14 + rr() * 0.12})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(xx - rad, yy - rad, rad * 2, rad * 2); }
-    x.strokeStyle = 'rgba(120,30,30,0.55)'; x.lineWidth = 10; x.strokeRect(20, 20, 472, 472); x.lineWidth = 3; x.strokeStyle = 'rgba(12,14,24,0.5)'; for (let k = 1; k < 4; k++) { x.beginPath(); x.moveTo(k * 128, 0); x.lineTo(k * 128, 512); x.stroke(); x.beginPath(); x.moveTo(0, k * 128); x.lineTo(512, k * 128); x.stroke(); }
-  }, { repeat: true, rx: 5, ry: 4, roughness: 0.5, metalness: 0.25 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.4); g.add(floor);
+  // hall floor via splatting: polished terrazzo + red official runner carpet + scuffed service tiles
+  const accMask = (gg, w, h) => {
+    gg.fillStyle = 'rgb(255,0,0)'; gg.fillRect(0, 0, w, h);
+    // far strip (top of the canvas = behind conveyor/wall) uses worn lino tiles (blue)
+    gg.fillStyle = 'rgb(0,0,255)'; gg.fillRect(0, 0, w, h * 0.30);
+    // gold-edged red carpet runner across the walkway in front of the conveyor (green)
+    const y0 = h * 0.615, y1 = h * 0.735;
+    const gr = gg.createLinearGradient(0, y0, 0, y1);
+    gr.addColorStop(0, 'rgba(0,255,0,0)'); gr.addColorStop(0.08, 'rgba(0,255,0,1)'); gr.addColorStop(0.92, 'rgba(0,255,0,1)'); gr.addColorStop(1, 'rgba(0,255,0,0)');
+    gg.fillStyle = gr; gg.fillRect(0, y0, w, y1 - y0);
+    // worn patches where tiles show through the carpet edges (red)
+    const rr = rng(6363);
+    for (let k = 0; k < 10; k++) { gg.fillStyle = 'rgba(255,0,0,0.75)'; gg.beginPath(); gg.ellipse(rr() * w, y0 + rr() * (y1 - y0), 8 + rr() * 26, 3 + rr() * 7, 0, 0, 6.3); gg.fill(); }
+  };
+  const accFloorMat = splatMat('accFloor2', {
+    layers: [
+      { painter: SPLAT_PAINT.terrazzo, normalStrength: 1.6, scale: 7 },
+      { painter: SPLAT_PAINT.carpetRed, normalStrength: 2.6, scale: 12 },
+      { painter: SPLAT_PAINT.wornTile, normalStrength: 1.8, scale: 8 },
+    ],
+    mask: accMask, rough: [0.34, 0.92, 0.55], metalness: 0.0, normalScale: 0.55, tint: '#ffffff', env: 0.7,
+  });
+  const floor = plane(20, 14, accFloorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.4); g.add(floor);
   // back wall
   const wallMat = canvasMat('accWall', 512, 512, (x) => { x.fillStyle = '#2b3142'; x.fillRect(0, 0, 512, 512); x.fillStyle = 'rgba(10,12,22,0.5)'; for (let k = 0; k < 8; k++) x.fillRect(0, k * 64, 512, 5); const rr = rng(66); for (let i = 0; i < 16; i++) { const xx = rr() * 512, yy = rr() * 512, rad = 50 + rr() * 120; const gr = x.createRadialGradient(xx, yy, 0, xx, yy, rad); gr.addColorStop(0, `rgba(10,10,20,${0.18 + rr() * 0.16})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(xx - rad, yy - rad, rad * 2, rad * 2); } }, { repeat: true, rx: 3, ry: 1.5, roughness: 0.9 });
   const back = box(18, 12, 0.2, wallMat); back.position.set(0, 6.0, -4.6); g.add(back);
