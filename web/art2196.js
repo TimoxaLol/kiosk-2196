@@ -257,6 +257,54 @@ export function listCanvas() {
   return c;
 }
 
+// ---- Служба учёта re-sorting leaflet: the kiosk is re-sorted UP, with a signature
+export function resortLeafletCanvas() {
+  const W = 900, H = 1200; const [c, g] = cvs(W, H);
+  paperBase(g, W, H, '#efe6d0', 73);
+  g.strokeStyle = 'rgba(30,25,35,0.9)'; g.lineWidth = 8; g.strokeRect(26, 26, W - 52, H - 52);
+  // red official header band
+  rr(g, 40, 40, W - 80, 128, 6, '#a8202a', '#5e0c12', 6);
+  drawFitted(g, 'СЛУЖБА УЧЁТА', W / 2, 92, 760, 82, { color: '#fff3df' });
+  drawFitted(g, 'ЛИСТ ПЕРЕСОРТИРОВКИ • № 042', W / 2, 142, 700, 30, { color: '#ffd9b0' });
+  // the kiosk line
+  drawFitted(g, 'ЛАРЁК 24 — МОЁ', W / 2, 250, 800, 104, { color: '#15121c' });
+  g.fillStyle = '#15121c'; g.fillRect(70, 308, W - 140, 6);
+  // old placement, crossed out
+  drawFitted(g, 'БЫЛО: СЛОЙ 0 • В ЯМАХ', W / 2, 360, 720, 44, { color: '#5a4a4e' });
+  g.strokeStyle = '#a8202a'; g.lineWidth = 9; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(104, 368); g.lineTo(W - 100, 352); g.stroke();
+  g.beginPath(); g.moveTo(110, 348); g.lineTo(W - 110, 372); g.stroke();
+  // new placement frame with the green UP arrow
+  rr(g, 62, 418, W - 124, 330, 18, 'rgba(210,240,214,0.55)', '#1f8a3a', 8);
+  drawArrowUp(g, 196, 584, 150, 236, '#2ec45a', '#0f4a22', 12);
+  drawFitted(g, 'ПЕРЕСОРТИРОВКА', 590, 486, 540, 56, { color: '#0f4a22' });
+  drawFitted(g, 'ВВЕРХ', 590, 562, 540, 104, { color: '#17822f' });
+  drawFitted(g, 'НОВОЕ МЕСТО: СЛОЙ 3 • ВЕРХ', 590, 662, 540, 34, { color: '#1f5a2a' });
+  drawFitted(g, 'ЯВКА: ЗАВТРА 04:30', 590, 708, 540, 34, { color: '#1f5a2a' });
+  // signature block (mid-lower so captions never cover it)
+  g.fillStyle = 'rgba(30,25,35,0.85)'; g.fillRect(70, 790, W - 140, 5);
+  drawFitted(g, 'СОГЛАСОВАНО:', 88, 846, 380, 42, { color: '#15121c', align: 'left' });
+  drawFitted(g, 'ИНСПЕКТОР УЧЁТА', 88, 892, 380, 30, { color: '#5a4a4e', align: 'left' });
+  // handwritten signature (blue ink squiggle) on the line
+  g.strokeStyle = '#1a3a8c'; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(470, 880); g.bezierCurveTo(510, 800, 548, 898, 584, 842); g.bezierCurveTo(606, 808, 620, 890, 660, 858); g.bezierCurveTo(690, 832, 704, 880, 748, 846); g.stroke();
+  g.lineWidth = 5; g.beginPath(); g.moveTo(486, 862); g.quadraticCurveTo(590, 880, 742, 862); g.stroke();
+  g.fillStyle = '#15121c'; g.fillRect(466, 902, 300, 4);
+  drawFitted(g, '(П. СКРИПКА)', 616, 934, 300, 32, { color: '#3a2e32' });
+  // round red stamp over the signature corner
+  g.save(); g.translate(770, 812); g.rotate(-0.22);
+  g.strokeStyle = 'rgba(178,28,36,0.88)'; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 74, 0, 7); g.stroke();
+  g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 60, 0, 7); g.stroke();
+  drawFitted(g, 'УЧТЕНО', 0, -8, 100, 28, { color: 'rgba(178,28,36,0.92)' });
+  drawFitted(g, 'СЛУЖБА', 0, 24, 100, 22, { color: 'rgba(178,28,36,0.92)' });
+  g.restore();
+  // footer
+  g.fillStyle = '#15121c'; g.fillRect(70, 996, W - 140, 5);
+  drawFitted(g, 'ПЕРЕСОРТИРОВКА — ЭТО НЕ НАКАЗАНИЕ', W / 2, 1050, 760, 34, { color: '#3a2e32' });
+  drawFitted(g, 'ЭТО УЧЁТ', W / 2, 1106, 760, 54, { color: '#a8202a' });
+  return c;
+}
+
 // ---- old world photo
 export function oldWorldCanvas() {
   const W = 512, H = 620; const [c, g] = cvs(W, H);

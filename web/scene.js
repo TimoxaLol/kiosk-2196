@@ -188,21 +188,22 @@ function getActor(key) { if (!pool.has(key)) { const g = new THREE.Group(); g.us
 const tmpV = new THREE.Vector3();
 
 // Mouth motion: ONLY the Stranger talks, and only inside his four voiced lines, driven by word timings.
+// Only the character who really speaks a voiced dialogue line moves the lips, and only
+// inside that line's word timings; syllable count of the word drives the open/close shapes.
 function talkAmount(who, sec) {
-  if (who !== 'stranger') return 0;
-  for (const [a, b] of TALK_LINES) {
+  for (const [a, b, sp] of TALK_LINES) {
+    if (sp !== who) continue;
     const ws = WORDS[a].s - 0.03, we = WORDS[b].e + 0.03;
     if (sec < ws || sec > we) continue;
     let idx = -1;
     for (let i = a; i <= b; i++) if (sec >= WORDS[i].s - 0.02 && sec <= WORDS[i].e + 0.03) { idx = i; break; }
-    if (idx < 0) {
-      // short gap between words in the same line: mouth closing
-      return 0.12;
-    }
+    if (idx < 0) return 0; // gap between words of the same line: mouth closes
     const w = WORDS[idx], k = clamp((sec - w.s) / Math.max(0.08, w.e - w.s));
-    const syll = Math.max(1, Math.round((w.e - w.s) / 0.13));
+    const txt = w.w.toLowerCase().replace(/[^а-яё]/g, '');
+    const vowels = Math.max(1, (txt.match(/[аеёиоуыэюя]/g) || []).length);
     const env = Math.sin(Math.PI * clamp(k));
-    return clamp(0.18 + 0.82 * Math.abs(Math.sin(Math.PI * syll * k)) * (0.55 + 0.45 * env));
+    // 0 at the very edges of the word, peaks on each vowel nucleus
+    return clamp(0.05 + 0.95 * Math.pow(Math.abs(Math.sin(Math.PI * vowels * k)), 0.8) * (0.45 + 0.55 * env));
   }
   return 0;
 }
@@ -250,7 +251,19 @@ function updateSet(shot, sec) {
     const k = sets.kiosk;
     k.pistol.visible = !!shot.pistol;
     k.bundle.root.parent.visible = !!shot.bundle;
-    if (shot.bundle) k.bundle.set(pickKeys(shot.bundle.k, sec, 0), pickKeys(shot.bundle.list, sec, 0));
+    if (shot.bundle) {
+      const b = shot.bundle;
+      k.bundle.set(pickKeys(b.k, sec, 0), pickKeys(b.list, sec, 0), {
+        put: pickKeys(b.put, sec, 1), sag: pickKeys(b.sag, sec, 0), tilt: pickKeys(b.tilt, sec, 0), lift: pickKeys(b.lift, sec, 0),
+      });
+    }
+    // coin jar (the "three years of saving" line): the jar rattles with the coins
+    if (k.jar) {
+      const baseY = k.jar.userData.baseY === undefined ? (k.jar.userData.baseY = k.jar.position.y) : k.jar.userData.baseY;
+      const env = sec > 38.3 && sec < 41.3 ? Math.max(0, 1 - Math.abs(sec - 39.8) / 1.5) : 0;
+      const jig = Math.sin((sec - 38.3) * 24) * env;
+      k.jar.rotation.z = jig * 0.06; k.jar.position.y = baseY + Math.abs(jig) * 0.014;
+    }
   }
 }
 

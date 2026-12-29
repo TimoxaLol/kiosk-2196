@@ -232,13 +232,19 @@ export function mkBundle(M, envTex, ragTex, listTex) {
   // box with 6 materials: +x -x +y -y +z(front) -z(back)
   const eb = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.012), [paperSide, paperSide, paperSide, paperSide, envFront, paperSide]);
   eb.castShadow = true; eb.receiveShadow = true; eb.position.set(0, PH / 2, 0.006); envGroup.add(eb);
-  // flap piece (triangle-ish) at top with extra thickness
-  const flap = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH * 0.3), new THREE.MeshStandardMaterial({ map: mkTex(envTex, { repeat: false }), roughness: 0.92 }));
-  flap.position.set(0, PH * 0.85, 0.0135); flap.scale.y = 0.999; envGroup.add(flap);
-  // string closure button
-  const btn = cyl(0.016, 0.016, 0.006, 14, M.plasticWhite); btn.rotation.x = Math.PI / 2; btn.position.set(0, PH * 0.52, 0.017); envGroup.add(btn);
-  // red wax stamp
-  const wax = cyl(0.024, 0.026, 0.006, 14, M.plasticRed); wax.rotation.x = Math.PI / 2; wax.position.set(PW / 2 - 0.05, 0.07, 0.016); envGroup.add(wax);
+  // NOTE: no second textured plane over the front — the box face already carries the full
+  // envelope canvas (title «ПИСТОЛЕТ» must read once, never cut or doubled).
+  // subtle real flap edge along the printed V seam (paper coloured, 2 mm thick)
+  const flapEdgeMat = new THREE.MeshStandardMaterial({ color: '#b28c5a', roughness: 0.95 });
+  for (const s of [-1, 1]) {
+    const len = Math.hypot(PW / 2, PH * 0.27);
+    const fe = box(len, 0.004, 0.003, flapEdgeMat); fe.position.set(s * PW / 4, PH * (1 - 0.14), 0.0135); fe.rotation.z = s * Math.atan2(PH * 0.27, PW / 2); envGroup.add(fe);
+  }
+  // string closure button on the flap tip (above the printed title, not over it)
+  const btn = cyl(0.015, 0.015, 0.006, 14, M.plasticWhite); btn.rotation.x = Math.PI / 2; btn.position.set(0, PH * 0.735, 0.017); envGroup.add(btn);
+  // red wax seal in the lower-right corner (clear of the «ПИСТОЛЕТ» title block)
+  const wax = cyl(0.026, 0.028, 0.006, 14, M.plasticRed); wax.rotation.x = Math.PI / 2; wax.position.set(PW * 0.37, PH * 0.09, 0.016); envGroup.add(wax);
+  const waxRing = torus(0.02, 0.004, M.brass, 6, 18); waxRing.position.set(PW * 0.37, PH * 0.09, 0.02); envGroup.add(waxRing);
   envGroup.position.z = 0.012; envGroup.visible = false; root.add(envGroup);
   // --- list sheet (slides out from the top of the envelope)
   const listGroup = grp();
@@ -266,8 +272,15 @@ export function mkBundle(M, envTex, ragTex, listTex) {
   root.add(ragGroup);
   return {
     root, envGroup, listGroup, ragGroup, PW, PH,
-    // k: 0..1 rag unfolds; listOut 0..1 sheet slides; envVis: envelope visible
-    set(k = 0, listOut = 0) {
+    // k: 0..1 rag unfolds; listOut 0..1 sheet slides; o: { put: 0..1 (bundle still in the air, 1 = on the counter),
+    // sag: 0..1 heavy landing squash, tilt: rad roll on the counter, lift: 0..1 envelope corner lift }
+    set(k = 0, listOut = 0, o = {}) {
+      const put = o.put === undefined ? 1 : clamp(o.put), sag = clamp(o.sag || 0), tilt = o.tilt || 0, lift = clamp(o.lift || 0);
+      // root sits on bundleRoot at counter level; put = lifted above it (descending onto the counter)
+      const BASE_S = 0.62;
+      root.position.set(0, 0.19 * (1 - smooth(put)), 0);
+      root.rotation.z = tilt;
+      root.scale.set(BASE_S * (1 + 0.045 * sag), BASE_S * (1 - 0.10 * sag), BASE_S * (1 + 0.045 * sag));
       // rag: unfolds — top panel swings up/back then flattens down-left, front panel drops open
       const un = smooth(clamp(k));
       ragGroup.visible = un < 0.999;
@@ -278,6 +291,7 @@ export function mkBundle(M, envTex, ragTex, listTex) {
       frontCloth.rotation.x = 1.65 * un; frontCloth.position.y = PH * 0.3 - 0.18 * un;
       envGroup.visible = un > 0.35;
       envGroup.scale.setScalar(0.9 + 0.1 * smooth(clamp((un - 0.35) / 0.65)));
+      envGroup.rotation.y = -0.16 * lift; envGroup.position.z = 0.012 + 0.05 * lift;
       const lo = smooth(clamp(listOut));
       listGroup.visible = lo > 0.01;
       listGroup.position.set(0, -PH * 0.35 + lo * PH * 0.5, 0.062 + 0.02 * lo);

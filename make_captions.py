@@ -15,21 +15,47 @@ def groups_from_script(words):
     assert len(script_words) == len(words), (len(script_words), len(words))
     for a, b in zip(script_words, words):
         assert norm(a) == norm(b['w']), (a, b['w'])
-    def break_before(i):
-        if i == 0: return False
-        prev, cur = script_words[i - 1], script_words[i]
-        return bool(re.search(r'[.!?…:]$', prev)) or cur.startswith('«') or prev.endswith('»') or prev in ('—', '–')
-    def break_after(i):
-        return bool(re.search(r'[.!?…:]$', script_words[i])) or script_words[i].endswith('»')
+    END = re.compile(r'[.!?…:»]$')
+    # 1) glue every dash to its neighbour: leading dashes (after sentence end / another dash)
+    #    go with the NEXT word, mid-sentence dashes go with the PREVIOUS word
+    units, used = [], set()
+    i = 0
+    while i < len(script_words):
+        w = script_words[i]
+        if w in ('—', '–'):
+            prev = script_words[i - 1] if i else ''
+            leading = (i == 0) or bool(re.search(r'[.!?…:]$', prev)) or prev in ('—', '–')
+            if leading and i + 1 < len(script_words):
+                units.append([i, i + 1]); i += 2; continue
+            if units and not leading:
+                units[-1].append(i); i += 1; continue
+            if i + 1 < len(script_words):
+                units.append([i, i + 1]); i += 2; continue
+        units.append([i]); i += 1
+    # 2) pack units into captions: max 3 words & 18 chars, breaks on punctuation/quotes
+    def utext(u): return ' '.join(words[k]['w'] for k in u)
     caps, cur = [], []
-    for i, wd in enumerate(words):
-        if cur and break_before(i): caps.append(cur); cur = []
-        cur.append(i)
-        txt = ' '.join(words[k]['w'] for k in cur)
-        if len(cur) >= MAX_WORDS or len(txt) >= MAX_CHARS or break_after(i) or i == len(words) - 1:
+    for u in units:
+        if cur:
+            prev_w = script_words[cur[-1][-1]]
+            first_w = script_words[u[0]]
+            brk = bool(END.search(prev_w)) and prev_w.endswith(('.', '!', '?', '…', ':')) and not prev_w in ('—',)
+            brk = brk or first_w.startswith('«') or prev_w.endswith('»')
+            nwords = sum(len(x) for x in cur) + len(u)
+            txt = ' '.join(utext(x) for x in cur + [u])
+            if brk or nwords > MAX_WORDS or len(txt) > MAX_CHARS:
+                caps.append(cur); cur = []
+        cur.append(u)
+        last_w = script_words[u[-1]]
+        if (sum(len(x) for x in cur) >= MAX_WORDS or len(' '.join(utext(x) for x in cur)) >= MAX_CHARS
+                or re.search(r'[.!?…:»]$', last_w)):
             caps.append(cur); cur = []
-    assert not cur
-    return caps, script_words
+    if cur: caps.append(cur)
+    caps_idx = [[k for u in c for k in u] for c in caps]
+    for c in caps_idx:
+        assert 1 <= len(c) <= MAX_WORDS, (c, [script_words[k] for k in c])
+        assert len(' '.join(words[k]['w'] for k in c)) <= MAX_CHARS, (c, [words[k]['w'] for k in c])
+    return caps_idx, script_words
 
 def main():
     words = json.load(open(SRC, encoding='utf-8'))

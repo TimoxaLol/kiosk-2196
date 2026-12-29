@@ -1,7 +1,9 @@
-// «2196» 2D doodle cast (billboard cards, 900×1000): round white head, thick ink outline,
-// capsule body, layered clothes, layer-mark badge, props gripped in the hand ink circle.
-// Mouth: only the Stranger has voiced lines (o.talk 0..1); others open the mouth only on
-// emotional expressions (shock / doubt / laugh).
+// «2196» 2D doodle cast (billboard cards, 900×1000): Ricks-Clips style — big round white
+// head with thick ink outline (NO ears, no nose), large round white eyes with big black pupils,
+// capsule body, stick legs, layered clothes, layer-mark badge, props gripped in the hand.
+// Mouth rules (user requirement): the mouth opens ONLY while the character really speaks
+// (o.talk / o.talkW driven by the voiced word timings) or on a genuine open-mouth emotion
+// (shock, fear, laugh, yell). All other expressions keep the mouth closed.
 import { clamp, lerp, FONT } from './base2196.js';
 
 const INK = '#15121c', WHITE = '#fffdf7';
@@ -11,18 +13,33 @@ export const CAST = {
   scrapper: { skin: '#fffdf7', cap: '#e0b21e', jacket: '#c96a22', jacket2: '#a1501a', shirt: '#3a2e26', apron: '#5a4632', mark: '#ff8a2a', markText: '0', gloves: '#3a2e26', helmet: true },
   worker:   { skin: '#fffdf7', cap: '#1f8a96', jacket: '#27bfd0', jacket2: '#188b98', shirt: '#173a44', apron: '#0f5e68', mark: '#3fe6ef', markText: '2', gloves: '#e6e2d8' },
   boss:     { skin: '#fffdf7', cap: '#3a2410', jacket: '#f0b93c', jacket2: '#c98f1e', shirt: '#3a2208', apron: '#f0b93c', mark: '#ffe27a', markText: '1', gloves: '#f6e7c0', visor: true, chain: true },
+  accountant: { skin: '#fffdf7', cap: '#8f1d28', jacket: '#a32632', jacket2: '#76161f', shirt: '#f0e6d0', apron: '#7c1822', mark: '#ffd9c8', markText: 'У', gloves: '#20222c' },
 };
+
+// Expression presets. `open` = genuine open-mouth emotion (mouth opens without speech).
+// brow: raise (+ up), tilt: inner-end down (+) / up (-), eye: lid opening, pupil: pupil scale,
+// smile: -1 frown .. +1 smile (closed), squint: lower-lid raise, browAsym: one brow higher,
+// sweat: temple drop, blush: cheeks, mouth/openW/openH: open-mouth emotion shape.
 export const EXPR = {
-  neutral: { mouth: 0, brow: 0, eye: 1 },
-  wary:    { mouth: 0, brow: -0.5, eye: 0.86, browTilt: 1 },
-  shock:   { mouth: 0.72, brow: 1.0, eye: 1.22, browTilt: -1 },
-  doubt:   { mouth: 0.08, brow: -0.7, eye: 0.9, browTilt: 0.8 },
-  scared:  { mouth: 0.42, brow: 0.8, eye: 1.28, browTilt: -0.8, drop: 0.25 },
-  angry:   { mouth: 0.2, brow: 1.0, eye: 0.95, browTilt: 1.1 },
-  talkCalm:{ mouth: 0.12, brow: 0.0, eye: 1.0 },
-  smirk:   { mouth: 0.3, brow: 0.3, eye: 0.92, browTilt: 0.5, smile: 1 },
-  sad:     { mouth: 0.06, brow: -0.4, eye: 0.92, browTilt: -0.7, smile: -1 },
-  tired:   { mouth: 0.04, brow: -0.3, eye: 0.72, smile: -0.6 },
+  neutral:  { brow: 0.10, tilt: 0.00, eye: 1.00, pupil: 1.00, smile: 0.15, mouth: 0 },
+  talkCalm: { brow: 0.12, tilt: 0.10, eye: 0.96, pupil: 1.00, smile: 0.08, mouth: 0 },
+  wary:     { brow: -0.25, tilt: 0.60, eye: 0.92, pupil: 0.94, smile: -0.18, mouth: 0, squint: 0.28, lookY: 0.05 },
+  suspicious:{ brow: -0.45, tilt: 0.95, eye: 0.86, pupil: 0.84, smile: -0.30, mouth: 0, squint: 0.45, browAsym: 0.35 },
+  doubt:    { brow: 0.22, tilt: 0.55, eye: 0.96, pupil: 0.92, smile: -0.42, mouth: 0, browAsym: 0.85, lookY: -0.1 },
+  think:    { brow: 0.18, tilt: 0.35, eye: 0.90, pupil: 0.88, smile: -0.05, mouth: 0, browAsym: 0.7, lookY: -0.35 },
+  shock:    { brow: 1.00, tilt: -0.25, eye: 1.24, pupil: 0.64, smile: 0, mouth: 0.66, open: true, openW: 0.74, openH: 0.92, openArc: 0, sweat: 0.35 },
+  scared:   { brow: 0.85, tilt: -0.65, eye: 1.26, pupil: 0.60, smile: -0.4, mouth: 0.46, open: true, openW: 0.86, openH: 0.70, openArc: -0.5, sweat: 0.9, shake: 1 },
+  angry:    { brow: -0.30, tilt: -1.00, eye: 0.94, pupil: 0.92, smile: -0.55, mouth: 0, squint: 0.35, blush: 0.35 },
+  yell:     { brow: -0.35, tilt: -1.00, eye: 1.04, pupil: 0.98, smile: -0.3, mouth: 0.62, open: true, openW: 1.12, openH: 0.86, openArc: -0.15, teeth: 1 },
+  laugh:    { brow: 0.55, tilt: -0.15, eye: 0.80, pupil: 1.00, smile: 1.00, mouth: 0.50, open: true, openW: 1.30, openH: 0.66, openArc: 1, teeth: 1, squint: 0.35 },
+  grin:     { brow: 0.45, tilt: 0.05, eye: 1.00, pupil: 1.00, smile: 1.00, mouth: 0.34, open: true, openW: 1.36, openH: 0.42, openArc: 1, teeth: 1.25 },
+  smirk:    { brow: 0.35, tilt: 0.25, eye: 0.94, pupil: 1.00, smile: 0.85, mouth: 0, browAsym: 0.75, smirk: 0.8 },
+  smile:    { brow: 0.40, tilt: -0.05, eye: 1.02, pupil: 1.00, smile: 0.90, mouth: 0, blush: 0.25 },
+  sad:      { brow: 0.10, tilt: 0.95, eye: 0.90, pupil: 0.98, smile: -0.85, mouth: 0, lookY: 0.25 },
+  tired:    { brow: -0.20, tilt: 0.45, eye: 0.66, pupil: 0.94, smile: -0.28, mouth: 0, squint: 0.2 },
+  cold:     { brow: -0.18, tilt: 0.28, eye: 0.84, pupil: 0.86, smile: -0.12, mouth: 0, squint: 0.42 },
+  uneasy:   { brow: 0.42, tilt: 0.70, eye: 1.04, pupil: 0.80, smile: -0.35, mouth: 0, lookY: -0.05, sweat: 0.45 },
+  determined:{ brow: -0.15, tilt: -0.55, eye: 0.98, pupil: 0.98, smile: -0.10, mouth: 0, squint: 0.22 },
 };
 
 // hand anchor positions per pose (canvas 900×1000; y down)
@@ -40,6 +57,9 @@ const POSE = {
   chest: { R: [472, 520], L: [330, 640] },
   pocket:{ R: [600, 700], L: [300, 700] },
   lean:  { R: [640, 690], L: [300, 690] },
+  shrug: { R: [678, 560], L: [222, 560] },
+  palm:  { R: [706, 470], L: [194, 470] },
+  side:  { R: [684, 610], L: [316, 640] },
 };
 const SHOULDER_R = [598, 452], SHOULDER_L = [302, 452];
 
@@ -66,12 +86,12 @@ function arm(g, S, H, bend, sleeve, cuff, C, handKind = 'glove', raised = false)
   g.save(); g.translate(cxx, cyy); g.rotate(ang);
   g.fillStyle = cuff; g.strokeStyle = INK; g.lineWidth = 9;
   rr(g, -16, -38, 30, 76, 12); g.fill(); g.stroke(); g.restore();
-  // hand (glove or bare)
+  // hand (glove or bare) — small oval like the reference doodles
   g.fillStyle = handKind === 'glove' ? C.gloves : C.skin; g.strokeStyle = INK; g.lineWidth = 11;
-  g.beginPath(); g.arc(H[0], H[1], 36, 0, 7); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(H[0], H[1], 34, 32, 0, 0, 7); g.fill(); g.stroke();
   if (handKind === 'glove') { // knuckle line
-    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 5; g.beginPath(); g.arc(H[0], H[1], 22, -0.4, 1.4); g.stroke();
-  } else { // bare clean hand: little finger lines
+    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 5; g.beginPath(); g.arc(H[0], H[1], 21, -0.4, 1.4); g.stroke();
+  } else { // bare clean hand: finger lines
     g.strokeStyle = 'rgba(20,16,28,0.45)'; g.lineWidth = 4;
     for (let i = -1; i <= 1; i++) { g.beginPath(); g.arc(H[0] + i * 12, H[1] + 4, 9, 0.2, 1.1); g.stroke(); }
   }
@@ -170,6 +190,37 @@ function propHolo(g, H, s = 1) {
 }
 const PROPS = { pistol: propPistolSmall, bundle: propBundle, envelope: propEnvelope, list: propList, cables: propCables, board: propBoard, tablet: propTablet, holo: propHolo };
 
+// ----- mouth shapes -----
+function clipEllipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.clip(); }
+function drawOpenMouth(g, cx, cy, rx, ry, teeth, arc) {
+  // dark interior with rounded shape; arc>0 lifts corners (grin), arc<0 drops them (fear/yell)
+  const corner = arc * Math.min(10, ry * 0.55);
+  g.save();
+  g.beginPath();
+  g.moveTo(cx - rx, cy - ry * 0.35 + corner);
+  g.quadraticCurveTo(cx - rx * 0.72, cy - ry * 1.08, cx, cy - ry * 0.92);
+  g.quadraticCurveTo(cx + rx * 0.72, cy - ry * 1.08, cx + rx, cy - ry * 0.35 + corner);
+  g.quadraticCurveTo(cx + rx * 0.86, cy + ry * 0.98, cx, cy + ry);
+  g.quadraticCurveTo(cx - rx * 0.86, cy + ry * 0.98, cx - rx, cy - ry * 0.35 + corner);
+  g.closePath();
+  g.fillStyle = '#2e1018'; g.fill();
+  g.save(); g.clip();
+  // tongue
+  g.fillStyle = '#b8434e'; g.beginPath(); g.ellipse(cx, cy + ry * 0.82, rx * 0.62, ry * 0.5, 0, 0, 7); g.fill();
+  // upper teeth row
+  if (teeth > 0.05) {
+    const th = ry * 0.46 * clamp(teeth, 0.3, 1.3);
+    g.fillStyle = '#fffdf7'; g.fillRect(cx - rx * 1.05, cy - ry * 1.2, rx * 2.1, ry * 0.55 + th);
+    g.strokeStyle = 'rgba(21,18,28,0.55)'; g.lineWidth = Math.max(2, rx * 0.055);
+    const n = Math.max(3, Math.round(rx / 9));
+    for (let i = 1; i < n; i++) { const x = cx - rx + (i * 2 * rx) / n; g.beginPath(); g.moveTo(x, cy - ry * 0.6); g.lineTo(x, cy - ry * 0.65 + ry * 0.55 + th); g.stroke(); }
+    g.beginPath(); g.moveTo(cx - rx * 1.05, cy - ry * 0.65 + ry * 0.55 + th); g.lineTo(cx + rx * 1.05, cy - ry * 0.65 + ry * 0.55 + th); g.stroke();
+  }
+  g.restore();
+  g.strokeStyle = INK; g.lineWidth = 12; g.lineJoin = 'round'; g.stroke();
+  g.restore();
+}
+
 // ----- main card renderer -----
 export function drawCast(g, who, o = {}, f = 0) {
   const C = CAST[who] || CAST.stranger;
@@ -177,21 +228,21 @@ export function drawCast(g, who, o = {}, f = 0) {
   g.clearRect(0, 0, 900, 1000);
   g.save();
   const breathe = Math.sin(f / 17 + (who.charCodeAt(0) % 5)) * 0.006;
-  const shake = E.shake ? Math.sin(f * 0.9) * 0.012 : 0;
+  const shake = E.shake ? Math.sin(f * 1.35) * 0.014 : 0;
   const lean = clamp(o.lean || 0, -0.3, 0.3) + shake;
-  const tilt = clamp(o.tilt || 0, -0.3, 0.3) + Math.sin(f / 29 + who.length) * 0.008;
-  const bob = Math.sin(f / 21 + who.length) * 3 + (E.drop || 0) * (o.expr === 'scared' ? 14 : 0);
+  const tilt = clamp(o.tilt || 0, -0.3, 0.3) + Math.sin(f / 29 + who.length) * 0.01;
+  const bob = Math.sin(f / 21 + who.length) * 3 + (E.drop || 0) * (o.expr === 'scared' ? 14 : 0) + (E.shake ? Math.sin(f * 1.7) * 2.2 : 0);
   g.translate(450, 980 + bob); g.rotate(lean * 0.35 + tilt * 0.4); g.scale(1 + breathe, 1 - breathe * 0.6); g.translate(-450, -980);
 
   const pose = POSE[o.pose || 'hang'] || POSE.hang;
   const R = pose.R.slice(), L = pose.L.slice();
   const holdProp = o.prop && PROPS[o.prop];
 
-  // ---- legs & boots (mostly hidden behind the counter in kiosk shots) ----
+  // ---- legs & boots (stick legs, mostly hidden behind the counter in kiosk shots) ----
   for (const s of [-1, 1]) {
-    g.strokeStyle = INK; g.lineWidth = 96; g.lineCap = 'round'; g.beginPath(); g.moveTo(450 + s * 62, 830); g.lineTo(450 + s * 66, 952); g.stroke();
-    g.strokeStyle = C.apron === C.jacket ? C.jacket2 : '#2c2f3c'; g.lineWidth = 72; g.beginPath(); g.moveTo(450 + s * 62, 830); g.lineTo(450 + s * 66, 952); g.stroke();
-    g.fillStyle = '#2a1d14'; g.strokeStyle = INK; g.lineWidth = 12; rr(g, 450 + s * 66 - 62, 936, 118 + s * 16, 44, 16); g.fill(); g.stroke();
+    g.strokeStyle = INK; g.lineWidth = 84; g.lineCap = 'round'; g.beginPath(); g.moveTo(450 + s * 62, 830); g.lineTo(450 + s * 64, 952); g.stroke();
+    g.strokeStyle = C.apron === C.jacket ? C.jacket2 : '#2c2f3c'; g.lineWidth = 60; g.beginPath(); g.moveTo(450 + s * 62, 830); g.lineTo(450 + s * 64, 952); g.stroke();
+    g.fillStyle = '#2a1d14'; g.strokeStyle = INK; g.lineWidth = 12; rr(g, 450 + s * 64 - 58, 936, 112 + s * 14, 44, 16); g.fill(); g.stroke();
   }
 
   // ---- body capsule ----
@@ -215,7 +266,7 @@ export function drawCast(g, who, o = {}, f = 0) {
     g.fillStyle = C.apron; g.strokeStyle = INK; g.lineWidth = 11;
     g.beginPath(); g.moveTo(356, 520); g.lineTo(544, 520); g.lineTo(562, 906); g.lineTo(338, 906); g.closePath(); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 6; g.beginPath(); g.moveTo(372, 540); g.lineTo(362, 890); g.stroke();
-    // apron pocket with tools (seller: tape roll & rag corner)
+    // apron pocket with tools
     g.fillStyle = 'rgba(0,0,0,0.22)'; g.strokeStyle = INK; g.lineWidth = 7; rr(g, 388, 700, 124, 92, 10); g.fill(); g.stroke();
     if (who === 'seller') { // roll of tape peeking + pen
       g.fillStyle = '#e8b62a'; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.arc(426, 700, 28, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
@@ -265,83 +316,143 @@ export function drawCast(g, who, o = {}, f = 0) {
   };
   if (raised) drawArms();
 
-  // ---- head ----
+  // ---- head (Ricks-Clips style: clean white circle, thick ink outline, no ears, no nose) ----
   const HX = 450, HY = 216, HR = 108;
-  g.save(); g.translate(HX, HY); g.rotate(tilt * 0.55); g.translate(-HX, -HY);
+  g.save(); g.translate(HX, HY + 30); g.rotate(tilt * 0.55); g.translate(-HX, -(HY + 30));
   // hood behind head for stranger
   if (who === 'stranger') {
     g.fillStyle = C.hood; g.strokeStyle = INK; g.lineWidth = 16;
-    g.beginPath(); g.ellipse(HX, HY - 8, HR + 42, HR + 46, 0, 0, 7); g.fill(); g.stroke();
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(HX, HY - 8, HR + 12, HR + 14, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(HX, HY - 8, HR + 40, HR + 44, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(HX, HY - 8, HR + 10, HR + 12, 0, 0, 7); g.fill();
   }
-  // ears
-  for (const s of [-1, 1]) { g.fillStyle = C.skin; g.strokeStyle = INK; g.lineWidth = 13; g.beginPath(); g.arc(HX + s * (HR - 4), HY + 14, 20, 0, 7); g.fill(); g.stroke(); }
-  // face
-  g.fillStyle = C.skin; g.strokeStyle = INK; g.lineWidth = 15; g.beginPath(); g.arc(HX, HY, HR, 0, 7); g.fill(); g.stroke();
-  // cheek shading & soft warm bounce
-  g.save(); g.beginPath(); g.arc(HX, HY, HR - 6, 0, 7); g.clip();
-  g.fillStyle = 'rgba(255,170,120,0.20)'; g.beginPath(); g.arc(HX + 58, HY + 50, 56, 0, 7); g.fill(); g.beginPath(); g.arc(HX - 58, HY + 50, 56, 0, 7); g.fill();
-  g.fillStyle = 'rgba(40,30,80,0.12)'; g.beginPath(); g.ellipse(HX - 30, HY - 70, 110, 50, 0.3, 0, 7); g.fill();
-  g.restore();
-  // eyes
-  const lookX = clamp(o.look || 0, -1, 1) * 12;
-  const eyeH = 30 * E.eye * (o.blink ? 0.12 : 1);
-  for (const s of [-1, 1]) {
-    g.fillStyle = INK; g.beginPath(); g.ellipse(HX + s * 38 + lookX, HY + 2, 13, Math.max(3, eyeH * 0.5), 0, 0, 7); g.fill();
-    if (!o.blink) { g.fillStyle = '#fff'; g.beginPath(); g.arc(HX + s * 38 + lookX - 4, HY - 6, 4.5, 0, 7); g.fill(); }
-  }
-  // visor (boss)
-  if (C.visor) {
-    g.fillStyle = 'rgba(40,20,60,0.9)'; g.strokeStyle = '#ffe27a'; g.lineWidth = 7; g.beginPath(); g.roundRect(HX - 78, HY - 22, 156, 42, 12); g.fill(); g.stroke();
-    g.fillStyle = 'rgba(255,230,150,0.85)'; g.beginPath(); g.roundRect(HX - 62, HY - 14, 54, 10, 5); g.fill();
-  }
-  // brows
-  g.strokeStyle = INK; g.lineWidth = 12; g.lineCap = 'round';
-  const bY = HY - 34 - E.brow * 10, bt = (E.browTilt || 0) * 10;
-  g.beginPath(); g.moveTo(HX - 62, bY + bt + 4); g.lineTo(HX - 20, bY - bt - 2); g.stroke();
-  g.beginPath(); g.moveTo(HX + 62, bY + bt + 4); g.lineTo(HX + 20, bY - bt - 2); g.stroke();
-  // mouth: talk opens the jaw on voiced syllables; expressions shape otherwise
-  const talk = clamp(o.talk || 0, 0, 1);
-  const mo = Math.max(E.mouth, talk) * 46;
-  const smile = (E.smile || 0) * 14;
-  g.strokeStyle = INK; g.fillStyle = '#3a1820'; g.lineWidth = 11;
-  if (mo > 5) {
-    g.beginPath(); g.ellipse(HX + lookX * 0.5, HY + 56 + mo * 0.18, 26 + talk * 8, mo * 0.5 + 4, 0, 0, 7); g.fill(); g.stroke();
-    if (talk > 0.45) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(HX + lookX * 0.5 - 16, HY + 56 + mo * 0.18 - mo * 0.42, 32, 9, 3); g.fill(); }
+  // face circle
+  g.fillStyle = C.skin; g.strokeStyle = INK; g.lineWidth = 16; g.beginPath(); g.arc(HX, HY, HR, 0, 7); g.fill(); g.stroke();
+  // very soft cheek warmth (kept subtle: the face stays a clean white circle)
+  g.save(); g.beginPath(); g.arc(HX, HY, HR - 8, 0, 7); g.clip();
+  if (E.blush) {
+    g.fillStyle = `rgba(255,120,110,${0.30 * E.blush})`;
+    g.beginPath(); g.ellipse(HX - 66, HY + 52, 26, 16, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(HX + 66, HY + 52, 26, 16, 0, 0, 7); g.fill();
   } else {
-    g.beginPath(); g.moveTo(HX - 30, HY + 58); g.quadraticCurveTo(HX, HY + 58 + 18 + smile * 2, HX + 30, HY + 58 - smile); g.stroke();
+    g.fillStyle = 'rgba(255,170,120,0.13)'; g.beginPath(); g.arc(HX + 60, HY + 56, 52, 0, 7); g.fill(); g.beginPath(); g.arc(HX - 60, HY + 56, 52, 0, 7); g.fill();
   }
-  // nose
-  g.strokeStyle = 'rgba(20,16,28,0.5)'; g.lineWidth = 7; g.beginPath(); g.arc(HX + lookX * 0.6, HY + 26, 13, 0.25, 1.7); g.stroke();
+  g.restore();
+
+  // eyes: large round white eyes with black outline and big black pupils (reference style)
+  const lookX = clamp(o.look || 0, -1, 1), lookY = clamp(E.lookY || 0, -1, 1);
+  const ER = 37, EY = HY + 6, EXO = 48; // eye radius, eye centre y, eye offset from centre
+  const lid = (E.eye ?? 1) * (o.blink ? 0.08 : 1);
+  const jitter = E.shake ? [(Math.sin(f * 2.3) * 3) * E.shake, (Math.cos(f * 2.9) * 2) * E.shake] : [0, 0];
+  for (const s of [-1, 1]) {
+    const ex = HX + s * EXO, ey = EY;
+    if (o.blink || lid < 0.2) {
+      // closed lid: thick curved ink line
+      g.strokeStyle = INK; g.lineWidth = 12; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(ex - ER + 4, ey + 2); g.quadraticCurveTo(ex, ey + 14, ex + ER - 4, ey + 2); g.stroke();
+      continue;
+    }
+    const rx = ER * (0.86 + 0.14 * lid), ry = ER * lid;
+    g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 11;
+    g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); g.fill(); g.stroke();
+    // pupil
+    g.save(); g.beginPath(); g.ellipse(ex, ey, rx - 5, ry - 5, 0, 0, 7); g.clip();
+    const pr = 17.5 * (E.pupil ?? 1);
+    const px = ex + lookX * 15 + jitter[0], py = ey + lookY * 11 + jitter[1];
+    g.fillStyle = INK; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(px - pr * 0.34, py - pr * 0.36, pr * 0.30, 0, 7); g.fill();
+    // squint: lower lid rises (skin-coloured cover clipped to the eye)
+    if (E.squint) {
+      const cov = clamp(E.squint, 0, 1) * ry * 1.05;
+      g.fillStyle = C.skin; g.fillRect(ex - rx - 4, ey + ry - cov, rx * 2 + 8, cov + 8);
+      g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.moveTo(ex - rx + 2, ey + ry - cov); g.lineTo(ex + rx - 2, ey + ry - cov); g.stroke();
+    }
+    g.restore();
+  }
+  // visor (boss) — worn over the eyes like smart glasses with a transparent slit
+  if (C.visor) {
+    g.save(); g.globalAlpha = 0.92;
+    g.fillStyle = 'rgba(40,20,60,0.55)'; g.strokeStyle = '#ffe27a'; g.lineWidth = 7; g.beginPath(); g.roundRect(HX - 96, EY - 26, 192, 50, 16); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,230,150,0.9)'; g.beginPath(); g.roundRect(HX - 80, EY - 16, 56, 10, 5); g.fill();
+    g.restore();
+  }
+  // brows: thick expressive strokes
+  g.strokeStyle = INK; g.lineWidth = 13; g.lineCap = 'round';
+  const br = (E.brow ?? 0), tl = (E.tilt ?? 0), asym = E.browAsym || 0;
+  const bBaseY = HY - 30 - br * 12;
+  for (const s of [-1, 1]) {
+    const inner = [HX + s * 20, 0], outer = [HX + s * 78, 0];
+    const raiseS = (s === 1 ? 1 + asym * 0.9 : 1 - asym * 0.35);
+    const y0 = bBaseY - (br * 5) * raiseS + tl * 10 * s * -1; // inner end: tilt>0 → inner lower
+    const y1 = bBaseY - (br * 5) * raiseS - tl * 6 * s * -1;
+    g.beginPath(); g.moveTo(inner[0], y0); g.quadraticCurveTo(HX + s * 48, (y0 + y1) / 2 - 6, outer[0], y1); g.stroke();
+  }
+  // temple sweat drop
+  if (E.sweat) {
+    const dx = HX + HR * 0.70, dy = HY - HR * 0.36 + Math.sin(f * 0.22 + 1) * 4;
+    g.save(); g.translate(dx, dy); g.rotate(0.35);
+    g.fillStyle = '#8fdcff'; g.strokeStyle = INK; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(0, -24); g.quadraticCurveTo(17, 2, 0, 17); g.quadraticCurveTo(-17, 2, 0, -24); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.ellipse(-5, 2, 4, 6, 0.3, 0, 7); g.fill();
+    g.restore();
+  }
+  // mouth
+  const MX = HX, MY = HY + 76;
+  const talk = clamp(o.talk || 0, 0, 1), talkW = o.talkW === undefined ? 1 : o.talkW;
+  if (talk > 0.03) {
+    // real speech: syllable-driven open shapes (tall/round/wide alternation), teeth on top
+    const rx = (24 + 22 * talkW) * (0.72 + 0.28 * talk), ry = 7 + 35 * talk;
+    drawOpenMouth(g, MX, MY - ry * 0.15, rx, ry, 0.85 + 0.1 * talkW, 0.1);
+  } else if (E.open) {
+    // genuine emotional open mouth (no speech)
+    const rx = 27 * (E.openW ?? 1), ry = 26 * (E.openH ?? 1) * (0.9 + 0.1 * clamp(E.mouth ?? 0.5, 0, 1));
+    drawOpenMouth(g, MX, MY - 2, rx, ry, E.teeth || 0, E.openArc || 0);
+  } else {
+    // closed mouth: ink curve, smile > 0 curves down into a smile, < 0 turns into a frown
+    const sm = (E.smile ?? 0.1);
+    const hw = 30 + Math.abs(sm) * 7;
+    g.strokeStyle = INK; g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (E.smirk) {
+      // lopsided smirk: one corner lifted
+      g.beginPath(); g.moveTo(MX - hw, MY + 6); g.quadraticCurveTo(MX - 4, MY + 14, MX + hw, MY - 10); g.stroke();
+      g.lineWidth = 8; g.beginPath(); g.moveTo(MX + hw - 2, MY - 10); g.lineTo(MX + hw + 8, MY - 20); g.stroke();
+    } else {
+      g.beginPath(); g.moveTo(MX - hw, MY - 2 - sm * 6); g.quadraticCurveTo(MX, MY + sm * 26, MX + hw, MY - 2 - sm * 6); g.stroke();
+    }
+  }
   g.restore();
 
   // ---- headwear ----
-  g.save(); g.translate(HX, HY); g.rotate(tilt * 0.55); g.translate(-HX, -HY);
+  g.save(); g.translate(HX, HY + 30); g.rotate(tilt * 0.55); g.translate(-HX, -(HY + 30));
   if (who === 'seller') { // flat cap
     g.fillStyle = C.cap; g.strokeStyle = INK; g.lineWidth = 14; g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(HX - 112, HY - 44); g.quadraticCurveTo(HX - 96, HY - 142, HX + 12, HY - 130); g.quadraticCurveTo(HX + 96, HY - 124, HX + 108, HY - 46); g.closePath(); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(HX - 110, HY - 48); g.quadraticCurveTo(HX - 150, HY - 34, HX - 158, HY - 18); g.quadraticCurveTo(HX - 96, HY - 40, HX - 20, HY - 44); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(HX - 110, HY - 46); g.quadraticCurveTo(HX - 96, HY - 142, HX + 12, HY - 130); g.quadraticCurveTo(HX + 96, HY - 124, HX + 108, HY - 48); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(HX - 108, HY - 50); g.quadraticCurveTo(HX - 150, HY - 36, HX - 158, HY - 20); g.quadraticCurveTo(HX - 96, HY - 42, HX - 20, HY - 46); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#c9342c'; g.beginPath(); g.arc(HX + 4, HY - 130, 10, 0, 7); g.fill();
     g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 6; g.beginPath(); g.moveTo(HX - 60, HY - 104); g.quadraticCurveTo(HX, HY - 118, HX + 60, HY - 100); g.stroke();
   } else if (who === 'scrapper') { // hard hat + headlamp
     g.fillStyle = C.cap; g.strokeStyle = INK; g.lineWidth = 14;
-    g.beginPath(); g.arc(HX, HY - 28, 112, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = C.cap; rr(g, HX - 124, HY - 42, 248, 22, 10); g.fill(); g.stroke();
+    g.beginPath(); g.arc(HX, HY - 30, 112, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = C.cap; rr(g, HX - 124, HY - 44, 248, 22, 10); g.fill(); g.stroke();
     // lamp
-    g.fillStyle = '#2e3442'; g.strokeStyle = INK; g.lineWidth = 10; rr(g, HX - 34, HY - 116, 68, 40, 12); g.fill(); g.stroke();
-    const gr = g.createRadialGradient(HX, HY - 96, 2, HX, HY - 96, 46); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.4, 'rgba(255,240,160,0.8)'); gr.addColorStop(1, 'rgba(255,230,120,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(HX, HY - 96, 46, 0, 7); g.fill();
+    g.fillStyle = '#2e3442'; g.strokeStyle = INK; g.lineWidth = 10; rr(g, HX - 34, HY - 122, 68, 34, 12); g.fill(); g.stroke();
+    const gr = g.createRadialGradient(HX, HY - 104, 2, HX, HY - 104, 40); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.4, 'rgba(255,240,160,0.8)'); gr.addColorStop(1, 'rgba(255,230,120,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(HX, HY - 104, 40, 0, 7); g.fill();
     // soot smudges
-    g.strokeStyle = 'rgba(20,16,28,0.35)'; g.lineWidth = 6; g.beginPath(); g.moveTo(HX - 70, HY + 20); g.lineTo(HX - 50, HY + 34); g.stroke(); g.beginPath(); g.moveTo(HX + 66, HY + 44); g.lineTo(HX + 48, HY + 56); g.stroke();
+    g.strokeStyle = 'rgba(20,16,28,0.32)'; g.lineWidth = 6; g.beginPath(); g.moveTo(HX - 82, HY + 14); g.lineTo(HX - 64, HY + 26); g.stroke(); g.beginPath(); g.moveTo(HX + 78, HY + 44); g.lineTo(HX + 62, HY + 54); g.stroke();
   } else if (who === 'worker') { // hard hat teal + goggles on forehead
     g.fillStyle = C.cap; g.strokeStyle = INK; g.lineWidth = 14;
-    g.beginPath(); g.arc(HX, HY - 30, 110, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = C.cap; rr(g, HX - 126, HY - 44, 252, 22, 10); g.fill(); g.stroke();
-    g.fillStyle = '#e6e2d8'; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.roundRect(HX - 74, HY - 92, 64, 38, 14); g.fill(); g.stroke(); g.beginPath(); g.roundRect(HX + 10, HY - 92, 64, 38, 14); g.fill(); g.stroke();
-    g.fillStyle = '#2a6fd6'; g.beginPath(); g.roundRect(HX - 64, HY - 84, 44, 22, 8); g.fill(); g.beginPath(); g.roundRect(HX + 20, HY - 84, 44, 22, 8); g.fill();
-  } else if (who === 'boss') { // slick hair + tiny gold crown-ish comb
-    g.fillStyle = C.cap; g.strokeStyle = INK; g.lineWidth = 13; g.beginPath(); g.moveTo(HX - 104, HY - 40); g.quadraticCurveTo(HX - 86, HY - 132, HX + 10, HY - 118); g.quadraticCurveTo(HX + 90, HY - 112, HX + 104, HY - 42); g.quadraticCurveTo(HX, HY - 78, HX - 104, HY - 40); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.arc(HX, HY - 32, 110, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = C.cap; rr(g, HX - 126, HY - 48, 252, 22, 10); g.fill(); g.stroke();
+    g.fillStyle = '#e6e2d8'; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.roundRect(HX - 74, HY - 100, 64, 34, 14); g.fill(); g.stroke(); g.beginPath(); g.roundRect(HX + 10, HY - 100, 64, 34, 14); g.fill(); g.stroke();
+    g.fillStyle = '#2a6fd6'; g.beginPath(); g.roundRect(HX - 64, HY - 93, 44, 20, 8); g.fill(); g.beginPath(); g.roundRect(HX + 20, HY - 93, 44, 20, 8); g.fill();
+  } else if (who === 'boss') { // slick hair + tiny gold crown
+    g.fillStyle = C.cap; g.strokeStyle = INK; g.lineWidth = 13; g.beginPath(); g.moveTo(HX - 104, HY - 42); g.quadraticCurveTo(HX - 86, HY - 132, HX + 10, HY - 118); g.quadraticCurveTo(HX + 90, HY - 112, HX + 104, HY - 44); g.quadraticCurveTo(HX, HY - 80, HX - 104, HY - 42); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#ffe27a'; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.moveTo(HX - 34, HY - 122); g.lineTo(HX - 26, HY - 154); g.lineTo(HX - 6, HY - 132); g.lineTo(HX + 12, HY - 160); g.lineTo(HX + 30, HY - 130); g.lineTo(HX + 50, HY - 150); g.lineTo(HX + 52, HY - 116); g.closePath(); g.fill(); g.stroke();
+  } else if (who === 'accountant') { // Служба учёта peaked cap + red band + badge
+    g.fillStyle = C.cap; g.strokeStyle = INK; g.lineWidth = 13; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(HX - 112, HY - 52); g.quadraticCurveTo(HX - 96, HY - 146, HX + 8, HY - 134); g.quadraticCurveTo(HX + 98, HY - 126, HX + 112, HY - 52); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#1d1a22'; g.beginPath(); g.moveTo(HX - 118, HY - 52); g.quadraticCurveTo(HX - 20, HY - 24, HX + 120, HY - 52); g.quadraticCurveTo(HX + 40, HY - 72, HX - 118, HY - 52); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#ffd45c'; g.beginPath(); g.arc(HX, HY - 106, 15, 0, 7); g.fill(); g.stroke();
   }
   g.restore();
 
@@ -350,11 +461,9 @@ export function drawCast(g, who, o = {}, f = 0) {
   if (holdProp) {
     const side = o.propSide || 'R';
     const H = side === 'R' ? R : L;
-    const sc = o.propScale || 1.0;
-    // draw prop at the hand, scaled to the card space
+    const sc = (o.propScale || 1.0) * (o.propK === undefined ? 1 : o.propK);
     PROPS[o.prop](g, H, sc);
   }
   g.restore();
-  // hands are recorded in the card's focal space (450, 980); scene converts to world via card mapping
   return { R: [R[0], R[1]], L: [L[0], L[1]] };
 }

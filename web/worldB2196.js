@@ -269,6 +269,42 @@ export function makeAccounting(M, G) {
   // hazard floor marks in front of bins
   for (const x of [2.4, 3.7, 5.0]) { const m = box(0.84, 0.014, 0.5, M.hazard); m.position.set(x, 0.012, -0.9); g.add(m); }
 
+  // ---- official notice easel with the re-sorting leaflet «ЛАРЁК 24 — МОЁ» (green UP arrow + signature) ----
+  const leafG = grp(); leafG.position.set(0.85, 0, 1.95);
+  const easelWood = new THREE.MeshStandardMaterial({ color: '#6b4a2a', roughness: 0.7 });
+  const lLegL = box(0.07, 2.95, 0.07, easelWood); lLegL.position.set(-0.56, 1.42, -0.22); lLegL.rotation.z = -0.15; lLegL.rotation.x = 0.12; leafG.add(lLegL);
+  const lLegR = lLegL.clone(); lLegR.position.x = 0.56; lLegR.rotation.z = 0.15; leafG.add(lLegR);
+  const lLegB = box(0.07, 2.7, 0.07, easelWood); lLegB.position.set(0, 1.3, 0.42); lLegB.rotation.x = -0.32; leafG.add(lLegB);
+  const lShelf = box(1.42, 0.06, 0.16, M.brass); lShelf.position.set(0, 1.05, 0.02); leafG.add(lShelf);
+  const lBoard = box(1.5, 2.0, 0.05, new THREE.MeshStandardMaterial({ color: '#2a2230', roughness: 0.6, metalness: 0.3 })); lBoard.position.set(0, 1.95, -0.045); lBoard.rotation.x = -0.07; leafG.add(lBoard);
+  const lLeaf = gplane(1.38, 1.84, ART.resortLeafletCanvas()); lLeaf.position.set(0, 1.95, -0.012); lLeaf.rotation.x = -0.07; leafG.add(lLeaf);
+  // glass clips holding the sheet
+  for (const sx of [-0.55, 0.55]) { const clip = box(0.1, 0.05, 0.04, M.steel); clip.position.set(sx, 2.86, -0.16); clip.rotation.x = -0.07; leafG.add(clip); }
+  // little green up-arrow lamp above the leaflet
+  const lArrow = gplane(0.36, 0.42, ART.labelCanvas('↑', { bg: 'rgba(0,0,0,0)', fg: '#2ec45a', w: 128, h: 160, px: 120, outline: '#0f4a22', outlineCol: '#0f4a22' }), { transparent: true }); lArrow.position.set(0, 3.06, -0.2); leafG.add(lArrow);
+  g.add(leafG);
+
+  // ---- clerks' desk (left foreground) with stacks of stamped cards, stamp, lamp ----
+  const desk = grp(); desk.position.set(-2.35, 0, 1.25);
+  const dTop = box(1.7, 0.08, 0.8, new THREE.MeshStandardMaterial({ color: '#5a3a22', roughness: 0.6 })); dTop.position.y = 0.86; desk.add(dTop);
+  for (const sx of [-0.72, 0.72]) for (const sz of [-0.3, 0.3]) { const dl = box(0.08, 0.84, 0.08, M.darkSteel); dl.position.set(sx, 0.42, sz); desk.add(dl); }
+  const dPad = box(1.5, 0.05, 0.6, M.darkSteel); dPad.position.set(0, 0.6, 0); desk.add(dPad);
+  for (let i = 0; i < 3; i++) { for (let k = 0; k < 5 + i * 2; k++) { const cd = box(0.3, 0.02, 0.42, k % 2 ? M.paper : new THREE.MeshStandardMaterial({ color: '#e8dcc6', roughness: 0.9 })); cd.position.set(-0.52 + i * 0.44 + (k % 2) * 0.015, 0.91 + k * 0.021, -0.12 + (k % 3) * 0.02); cd.rotation.y = (k % 4) * 0.08 - 0.12; desk.add(cd); } }
+  const dStamp = grp(); dStamp.position.set(0.55, 0.9, 0.12); { const hd = cyl(0.045, 0.055, 0.14, 12, M.wood); hd.position.y = 0.1; dStamp.add(hd); const bs = cyl(0.085, 0.085, 0.035, 14, M.darkSteel); bs.position.y = 0.015; dStamp.add(bs); const kn = sph(0.045, 10, 8, M.wood); kn.position.y = 0.19; dStamp.add(kn); } desk.add(dStamp);
+  const dInk = box(0.16, 0.04, 0.12, M.plasticRed); dInk.position.set(0.3, 0.92, 0.2); desk.add(dInk);
+  const dLampPole = cyl(0.02, 0.02, 0.5, 8, M.brass); dLampPole.position.set(-0.72, 1.15, 0.25); desk.add(dLampPole);
+  const dLampShade = cone(0.17, 0.16, 16, new THREE.MeshStandardMaterial({ color: '#1f6b4a', roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide }), true); dLampShade.position.set(-0.72, 1.42, 0.25); desk.add(dLampShade);
+  const dLampBulb = sph(0.045, 10, 8, G.warm); dLampBulb.position.set(-0.72, 1.36, 0.25); desk.add(dLampBulb);
+  const dTray = box(0.42, 0.03, 0.3, M.brass); dTray.position.set(0.0, 0.9, 0.2); desk.add(dTray);
+  g.add(desk);
+
+  // ---- wall details: clock, framed rules, red lamps on the side columns, floor guide lines, extra racks ----
+  const clk2 = ART.clockCanvas(); const clkA = gplane(0.64, 0.26, (clk2.draw('7:00'), clk2.canvas)); clkA.position.set(-2.7, 5.0, -4.48); g.add(clkA);
+  const ruleP = meshPlane(1.0, 1.3, ART.postedCanvas('ПРАВИЛА УЧЁТА', '1. НЕ ЛОВИТЬ  2. УЧИТЫВАТЬ  3. ПЕРЕСОРТИРОВЫВАТЬ', '#e6d8be', '#7a1a1a', { px: 72, subPx: 40 })); ruleP.position.set(3.0, 3.3, -4.48); g.add(ruleP);
+  for (const sx of [-7.6, 7.6]) { for (let k = 0; k < 5; k++) { const rack = box(1.4, 1.9, 0.8, k % 2 ? M.darkSteel : M.metal); rack.position.set(sx, 1.0 + k * 0.0, -2.0 + k * 1.2); g.add(rack); for (let j = 0; j < 4; j++) { const bx = box(0.3, 0.24, 0.3, j % 2 ? M.cardboard : M.paper); bx.position.set(sx + (j - 1.5) * 0.32, 2.05, -2.0 + k * 1.2); bx.rotation.y = (j * 0.2); g.add(bx); } } }
+  for (const [x, z] of [[-4.6, 2.2], [4.6, 2.2], [-4.6, -1.8], [4.6, -1.8]]) { const col = box(0.42, 8.4, 0.42, new THREE.MeshStandardMaterial({ color: '#3a4152', roughness: 0.8 })); col.position.set(x, 4.2, z); g.add(col); const stripe = box(0.46, 0.7, 0.46, M.hazard); stripe.position.set(x, 1.6, z); g.add(stripe); }
+  for (const z of [0.6, 1.9]) { const gl = box(14, 0.012, 0.08, M.hazard); gl.position.set(0, 0.01, z); g.add(gl); }
+
   return {
     group: g,
     update(sec) {
