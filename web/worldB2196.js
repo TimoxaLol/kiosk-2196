@@ -4,6 +4,7 @@ import { cvs, mkTex, rng, canvasMat, glowMat, grp, place, box, cyl, sph, torus, 
 import * as ART from './art2196.js';
 import { mkRobotArm, mkCardboardBox, mkCrate, mkCan, mkBottle } from './props2196.js';
 import { gplane, meshPlane, buildingCanvas, makeTower } from './sets2196.js';
+import { detailFactory, detailTop, detailAccounting } from './detail2196.js';
 
 const clone = (o) => o.clone(true);
 
@@ -152,6 +153,7 @@ export function makeFactory(M, G) {
   for (const [x, z, c] of [[5.6, 0.9, 'blue'], [6.2, 0.6, 'red'], [-5.8, 1.0, 'yellow']]) { const cr = mkCrate(M, 0.62, 0.36, 0.46, c); cr.position.set(x, 0, z); cr.rotation.y = (x % 2) * 0.4; g.add(cr); }
   for (const [x, z] of [[-6.4, 0.2], [6.6, 1.4]]) { const dr = cyl(0.34, 0.34, 0.95, 16, M.plasticBlue); dr.position.set(x, 0.475, z); g.add(dr); const ring = torus(0.345, 0.03, M.steel, 6, 18); ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.7, z); g.add(ring); }
 
+  detailFactory(g, M, G);
   return {
     group: g,
     update(sec) {
@@ -244,6 +246,7 @@ export function makeTop(M, G) {
   const carpet = box(1.2, 0.03, 3.2, new THREE.MeshStandardMaterial({ color: '#7a1a34', roughness: 0.9 })); carpet.position.set(0, 0.02, 0.6); g.add(carpet);
   const carpetTrimL = box(0.06, 0.035, 3.2, M.gold); carpetTrimL.position.set(-0.6, 0.022, 0.6); g.add(carpetTrimL); const ctr = carpetTrimL.clone(); ctr.position.x = 0.6; g.add(ctr);
 
+  detailTop(g, M, G);
   return {
     group: g,
     update(sec) {
@@ -449,6 +452,7 @@ export function makeAccounting(M, G) {
   for (const [x, z] of [[-4.6, 2.2], [4.6, 2.2], [-4.6, -1.8], [4.6, -1.8]]) { const col = box(0.42, 8.4, 0.42, new THREE.MeshStandardMaterial({ color: '#3a4152', roughness: 0.8 })); col.position.set(x, 4.2, z); g.add(col); const stripe = box(0.46, 0.7, 0.46, M.hazard); stripe.position.set(x, 1.6, z); g.add(stripe); }
   for (const z of [0.6, 1.9]) { const gl = box(14, 0.012, 0.08, M.hazard); gl.position.set(0, 0.01, z); g.add(gl); }
 
+  detailAccounting(g, M, G);
   return {
     group: g,
     update(sec) {

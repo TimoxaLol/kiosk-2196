@@ -4,6 +4,7 @@ import { cvs, mkTex, rng, canvasMat, glowMat, grp, place, box, cyl, sph, torus, 
 import * as ART from './art2196.js';
 import { mkScale, mkCart, mkCableBundle, mkCardboardBox, mkCrate, mkJar } from './props2196.js';
 import { gplane, meshPlane, buildingCanvas, makeTower } from './sets2196.js';
+import { detailCity, detailPits } from './detail2196.js';
 
 const clone = (o) => o.clone(true);
 
@@ -114,6 +115,7 @@ export function makeCity(M, G) {
   // floating dust/drone lights (tiny emissive spheres, static)
   for (let i = 0; i < 26; i++) { const d = sph(0.05 + r() * 0.04, 6, 5, i % 3 ? G.neonCyan : G.windowWarm); d.position.set((r() - 0.5) * 12, -7 + r() * 19, -1.2 + r() * 1.0); g.add(d); }
 
+  detailCity(g, M, G);
   return {
     group: g,
     update(sec) {
@@ -183,5 +185,6 @@ export function makePits(M, G) {
   const coil = mkCableBundle(M, G, 'red', 1.4); coil.position.set(-0.9, 0.07, -0.1); coil.rotation.y = 0.5; g.add(coil);
   const coil2 = mkCableBundle(M, G, 'blue', 1.2); coil2.position.set(2.3, 0.1, 0.3); coil2.rotation.y = -0.7; g.add(coil2);
 
+  detailPits(g, M, G);
   return { group: g, update(sec) { scale.userData.tray.rotation.y = 0; } };
 }

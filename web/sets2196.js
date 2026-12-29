@@ -3,6 +3,7 @@ import * as THREE from './lib/three.module.js';
 import { cvs, mkTex, rng, canvasMat, glowMat, grp, place, box, cyl, sph, torus, cone, plane, tube, STR, clamp, smooth, lerp, FONT, drawFitted, wrapFitted } from './base2196.js';
 import * as ART from './art2196.js';
 import { makeMats, mkBottle, mkCan, mkTapeRoll, mkBoot, mkCarton, mkCardboardBox, mkCrate, mkJar, mkPistol, mkBundle, mkCart, mkCableBundle } from './props2196.js';
+import { detailKiosk, detailKioskExt } from './detail2196.js';
 
 const clone = (o) => o.clone(true);
 export function gplane(w, h, canvas, opt = {}) {
@@ -242,6 +243,7 @@ export function makeKiosk(M, G) {
   const ant = cyl(0.008, 0.008, 0.3, 6, M.steel); ant.position.set(-1.82, 2.49 + 0.3, shelfZ); ant.rotation.z = -0.4; g.add(ant);
 
   // rain-streaked front glass? (subtle vertical glass strip on right edge)
+  detailKiosk(g, M, G);
   return { group: g, bundle, pistol, jar, clock: clk };
 }
 
@@ -346,5 +348,6 @@ export function makeKioskExt(M, G, makeTower) {
   const n2 = gplane(1.0, 3.0, ART.neonCanvas('УЧЁТ', '#5ff2ff', { bg: '#0c1420', border: '#5ff2ff', w: 320, h: 1024, px: 150, pad: 0.9 })); n2.position.set(5.06, 5.6, 3.0); n2.rotation.y = -Math.PI / 2 + 0.15; g.add(n2);
   // giant vertical neon in the distance "2196"
   const n3 = gplane(2.2, 7.5, ART.neonCanvas('2196', '#ff4f9a', { bg: 'rgba(8,6,16,0.0)', w: 384, h: 1024, px: 210, pad: 0.96, transparent: true })); n3.position.set(1.5, 17, -13.8); g.add(n3);
+  detailKioskExt(g, M, G);
   return { group: g };
 }
