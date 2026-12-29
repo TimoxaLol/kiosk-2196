@@ -415,10 +415,10 @@ export function makeAccounting(M, G) {
   const leafG = grp(); leafG.position.set(0.85, 0, 1.95);
   const easelWood = new THREE.MeshStandardMaterial({ color: '#6b4a2a', roughness: 0.7 });
   // A-frame easel: both front legs and the rear stay sit BEHIND the board, never across the leaflet
-  const lLegL = box(0.07, 2.95, 0.07, easelWood); lLegL.position.set(-0.56, 1.45, -0.17); lLegL.rotation.z = -0.12; lLegL.rotation.x = 0.085; leafG.add(lLegL);
+  const lLegL = box(0.07, 2.95, 0.07, easelWood); lLegL.position.set(-0.56, 1.45, -0.15); lLegL.rotation.z = -0.12; lLegL.rotation.x = -0.10; leafG.add(lLegL);
   const lLegR = lLegL.clone(); lLegR.position.x = 0.56; lLegR.rotation.z = 0.12; leafG.add(lLegR);
   const lLegB = box(0.07, 2.95, 0.07, easelWood); lLegB.position.set(0, 1.4, -0.62); lLegB.rotation.x = 0.31; leafG.add(lLegB);
-  const lLegCross = box(0.9, 0.06, 0.05, easelWood); lLegCross.position.set(0, 0.62, -0.27); leafG.add(lLegCross);
+  const lLegCross = box(0.9, 0.06, 0.05, easelWood); lLegCross.position.set(0, 0.62, -0.08); leafG.add(lLegCross);
   const lShelf = box(1.42, 0.06, 0.16, M.brass); lShelf.position.set(0, 1.05, 0.02); leafG.add(lShelf);
   const lBoard = box(1.5, 2.0, 0.05, new THREE.MeshStandardMaterial({ color: '#2a2230', roughness: 0.6, metalness: 0.3 })); lBoard.position.set(0, 1.95, -0.045); lBoard.rotation.x = -0.07; leafG.add(lBoard);
   const lLeaf = gplane(1.38, 1.84, ART.resortLeafletCanvas()); lLeaf.position.set(0, 1.95, -0.012); lLeaf.rotation.x = -0.07; leafG.add(lLeaf);

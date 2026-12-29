@@ -234,7 +234,7 @@ export function listCanvas() {
     const y = 236 + i * 84; const mine = i === 3;
     if (mine) {
       rr(g, 58, y - 6, W - 116, 74, 10, 'rgba(178,28,36,0.92)', '#5e0c12', 6);
-      g.save(); g.strokeStyle = 'rgba(255,220,210,0.85)'; g.lineWidth = 7; g.beginPath(); g.ellipse(452, y + 31, 356, 34, -0.012, 0.15, Math.PI * 2 - 0.1); g.stroke(); g.restore();
+      g.save(); g.strokeStyle = 'rgba(255,220,210,0.85)'; g.lineWidth = 7; g.beginPath(); g.ellipse(440, y + 31, 306, 33, -0.012, 0.15, Math.PI * 2 - 0.1); g.stroke(); g.restore();
     }
     const col = mine ? '#fff6ea' : '#1b1620';
     drawFitted(g, rw[0] + '.', 96, y + 32, 56, 54, { color: col, align: 'center' });

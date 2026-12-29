@@ -336,9 +336,9 @@ function drawListUI(s, f) {
   const dw = 984, dh = dw * 1280 / 900, dx = (W - dw) / 2;
   const top = s.uiShot === 'listTop';
   // source crop window (sheet pixels): top part = header + rows 1..6; bottom = rows 4..8 + date/arrow/signature
-  const srcH = top ? 800 : 764;
-  const pan = top ? (k - 0.5) * 26 : -(k - 0.5) * 30;
-  const srcY = top ? clamp(pan, 0, 26) : clamp(512 + pan, 486, 540);
+  const srcH = top ? 724 : 710;
+  const pan = top ? (k - 0.5) * 22 : -(k - 0.5) * 14;
+  const srcY = top ? clamp(pan, 0, 22) : clamp(562 + pan, 556, 570);
   const visH = srcH * (dh / 1280);
   const dy = top ? 300 : 330;
   // crisp paper drop shadow (two hard offset layers, no blur)
@@ -349,7 +349,7 @@ function drawListUI(s, f) {
   outG.save();
   outG.beginPath(); outG.rect(dx, dy, dw, visH); outG.clip();
   outG.imageSmoothingEnabled = true; outG.imageSmoothingQuality = 'high';
-  outG.drawImage(_listCv, 0, srcY, 900, srcH, dx, dy - srcY * (dh / 1280), dw, dh);
+  outG.drawImage(_listCv, 0, 0, 900, 1280, dx, dy - srcY * (dh / 1280), dw, dh);
   // edge shading on the paper (keeps the insert clean, no blur/filter)
   const sh = outG.createLinearGradient(0, dy, 0, dy + visH);
   sh.addColorStop(0, 'rgba(30,20,10,0.20)'); sh.addColorStop(0.06, 'rgba(30,20,10,0)'); sh.addColorStop(0.94, 'rgba(30,20,10,0)'); sh.addColorStop(1, 'rgba(30,20,10,0.24)');
