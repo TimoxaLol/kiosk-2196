@@ -356,7 +356,7 @@ export function drawCast(g, who, o = {}, f = 0) {
     g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); g.fill(); g.stroke();
     // pupil
     g.save(); g.beginPath(); g.ellipse(ex, ey, rx - 5, ry - 5, 0, 0, 7); g.clip();
-    const pr = 17.5 * (E.pupil ?? 1);
+    const pr = 21.5 * (E.pupil ?? 1);
     const px = ex + lookX * 15 + jitter[0], py = ey + lookY * 11 + jitter[1];
     g.fillStyle = INK; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(px - pr * 0.34, py - pr * 0.36, pr * 0.30, 0, 7); g.fill();

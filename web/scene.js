@@ -226,7 +226,7 @@ function placeActors(shot, sec, f, camPos) {
     };
     const actor = getActor(c.who + i);
     actor.add(mkActorCard(c.who, st, f, i));
-    actor.position.set(c.pos[0], c.pos[1], c.pos[2]);
+    actor.position.set(c.pos[0], c.pos[1] + (c.y || 0), c.pos[2]);
     actor.scale.setScalar((c.scale || 1) * sc);
     actor.updateMatrixWorld(true);
     actor.getWorldPosition(tmpV);
@@ -256,6 +256,7 @@ function updateSet(shot, sec) {
       k.bundle.set(pickKeys(b.k, sec, 0), pickKeys(b.list, sec, 0), {
         put: pickKeys(b.put, sec, 1), sag: pickKeys(b.sag, sec, 0), tilt: pickKeys(b.tilt, sec, 0), lift: pickKeys(b.lift, sec, 0),
       });
+      k.bundle.root.position.x = b.dx || 0;
     }
     // coin jar (the "three years of saving" line): the jar rattles with the coins
     if (k.jar) {
@@ -315,6 +316,54 @@ function drawCaption(f) {
     });
   });
   outG.restore();
+}
+
+// ---- crisp 2D paper inserts (p37/p38): the list of names, full-width, readable ----
+let _listCv = null;
+function drawListUI(s, f) {
+  if (!_listCv) _listCv = ART.listCanvas();
+  const k = clamp((f - s.s) / Math.max(1, s.e - s.s));
+  // desk under the sheet: dark steel/wood with seams and a warm pool of light
+  const bg = outG.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#14111a'); bg.addColorStop(0.55, '#1a1520'); bg.addColorStop(1, '#0e0c13');
+  outG.fillStyle = bg; outG.fillRect(0, 0, W, H);
+  outG.strokeStyle = 'rgba(255,220,170,0.045)'; outG.lineWidth = 3;
+  for (let x = -200; x < W + 200; x += 96) { outG.beginPath(); outG.moveTo(x, 0); outG.lineTo(x + 240, H); outG.stroke(); }
+  const pool = outG.createRadialGradient(W / 2, 760, 60, W / 2, 800, 760);
+  pool.addColorStop(0, 'rgba(255,214,150,0.20)'); pool.addColorStop(0.6, 'rgba(255,200,130,0.07)'); pool.addColorStop(1, 'rgba(0,0,0,0)');
+  outG.fillStyle = pool; outG.fillRect(0, 0, W, H);
+
+  const dw = 984, dh = dw * 1280 / 900, dx = (W - dw) / 2;
+  const top = s.uiShot === 'listTop';
+  // source crop window (sheet pixels): top part = header + rows 1..6; bottom = rows 4..8 + date/arrow/signature
+  const srcH = top ? 800 : 764;
+  const pan = top ? (k - 0.5) * 26 : -(k - 0.5) * 30;
+  const srcY = top ? clamp(pan, 0, 26) : clamp(512 + pan, 486, 540);
+  const visH = srcH * (dh / 1280);
+  const dy = top ? 300 : 330;
+  // crisp paper drop shadow (two hard offset layers, no blur)
+  outG.fillStyle = 'rgba(0,0,0,0.42)'; outG.fillRect(dx + 14, dy + 20, dw, visH);
+  outG.fillStyle = 'rgba(0,0,0,0.32)'; outG.fillRect(dx + 7, dy + 10, dw, visH);
+  outG.fillStyle = '#d8cfb8'; outG.fillRect(dx, dy, dw, visH);
+  // clip the visible paper strip, then draw the list canvas scaled so the crop shows through
+  outG.save();
+  outG.beginPath(); outG.rect(dx, dy, dw, visH); outG.clip();
+  outG.imageSmoothingEnabled = true; outG.imageSmoothingQuality = 'high';
+  outG.drawImage(_listCv, 0, srcY, 900, srcH, dx, dy - srcY * (dh / 1280), dw, dh);
+  // edge shading on the paper (keeps the insert clean, no blur/filter)
+  const sh = outG.createLinearGradient(0, dy, 0, dy + visH);
+  sh.addColorStop(0, 'rgba(30,20,10,0.20)'); sh.addColorStop(0.06, 'rgba(30,20,10,0)'); sh.addColorStop(0.94, 'rgba(30,20,10,0)'); sh.addColorStop(1, 'rgba(30,20,10,0.24)');
+  outG.fillStyle = sh; outG.fillRect(dx, dy, dw, visH);
+  outG.restore();
+  // neat paper edge frame
+  outG.strokeStyle = 'rgba(35,26,18,0.85)'; outG.lineWidth = 5; outG.strokeRect(dx, dy, dw, visH);
+  outG.strokeStyle = 'rgba(255,246,225,0.16)'; outG.lineWidth = 2; outG.strokeRect(dx + 5, dy + 5, dw - 10, visH - 10);
+  // masking-tape corners at the top of the sheet
+  outG.save(); outG.translate(dx + 34, dy + 12); outG.rotate(-0.5); outG.fillStyle = 'rgba(236,220,178,0.72)'; outG.fillRect(-52, -16, 104, 32); outG.restore();
+  outG.save(); outG.translate(dx + dw - 34, dy + 12); outG.rotate(0.5); outG.fillStyle = 'rgba(236,220,178,0.72)'; outG.fillRect(-52, -16, 104, 32); outG.restore();
+  // small caption tag on the desk, clear of the caption band
+  outG.fillStyle = 'rgba(255,253,246,0.5)'; outG.font = '700 30px Montserrat, sans-serif'; outG.textAlign = 'center'; outG.textBaseline = 'middle';
+  outG.fillText(top ? 'СПИСОК ИМЁН • ЛИСТ 1' : 'СПИСОК ИМЁН • ЛИСТ 2', W / 2, top ? 250 : 280);
 }
 
 // ---- final choice screen (black, crisp 2D) ----
@@ -431,6 +480,10 @@ function drawFrame(f, skipRender = false) {
   const { s } = rig.apply(frameNo);
   if (s.choice || frameNo >= CHOICE_START) {
     if (!skipRender) drawChoice(frameNo);
+    return frameNo;
+  }
+  if (s.uiShot) {
+    if (!skipRender) { drawListUI(s, frameNo); drawCaption(frameNo); }
     return frameNo;
   }
   camera.fov = s.fov; camera.updateProjectionMatrix();

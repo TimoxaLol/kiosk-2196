@@ -7,6 +7,72 @@ import { gplane, meshPlane, buildingCanvas, makeTower } from './sets2196.js';
 
 const clone = (o) => o.clone(true);
 
+// ---- 3D hall clerk (Служба учёта): red uniform, white round head, cap, carrying folders/tablet ----
+function mkClerk3D(M, G, bodyCol = '#a32632', capCol = '#76161f', accent = '#ffd45c') {
+  const g = grp();
+  const skin = new THREE.MeshStandardMaterial({ color: '#fffdf7', roughness: 0.62 });
+  const uni = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.72 });
+  const uniD = new THREE.MeshStandardMaterial({ color: capCol, roughness: 0.72 });
+  const dark = M.blackMatte;
+  // legs + shoes
+  for (const s of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.5, 5, 10), uniD); leg.position.set(s * 0.14, 0.42, 0); g.add(leg);
+    const shoe = box(0.2, 0.12, 0.34, dark, 0.04); shoe.position.set(s * 0.14, 0.07, 0.06); g.add(shoe);
+  }
+  // torso capsule + belt + buttons
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.48, 6, 14), uni); torso.position.y = 1.07; g.add(torso);
+  const belt = cyl(0.255, 0.255, 0.09, 16, dark); belt.position.y = 0.9; g.add(belt);
+  const buckle = box(0.11, 0.09, 0.04, M.brass); buckle.position.set(0, 0.9, 0.24); g.add(buckle);
+  for (let i = 0; i < 3; i++) { const btn = cyl(0.024, 0.024, 0.02, 10, M.brass); btn.rotation.x = Math.PI / 2; btn.position.set(0, 1.2 - i * 0.12, 0.24); g.add(btn); }
+  // shoulder epaulettes + badge
+  for (const s of [-1, 1]) { const ep = box(0.2, 0.045, 0.2, accent); ep.position.set(s * 0.3, 1.42, 0); ep.rotation.z = -s * 0.2; g.add(ep); }
+  const badge = box(0.15, 0.11, 0.025, accent); badge.position.set(0.15, 1.25, 0.235); g.add(badge);
+  // arms (pivot groups at shoulders so they can move)
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const piv = grp(); piv.position.set(s * 0.33, 1.36, 0);
+    const up = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.42, 5, 10), uni); up.position.y = -0.28; piv.add(up);
+    const cuff = cyl(0.09, 0.09, 0.07, 12, accent); cuff.position.y = -0.52; piv.add(cuff);
+    const hand = sph(0.1, 12, 8, skin); hand.position.y = -0.6; piv.add(hand);
+    piv.rotation.x = s * 0.12; g.add(piv); arms.push(piv);
+  }
+  // head: clean white round doodle head, ink-outline ring + big eyes, cap with brim + badge
+  const head = sph(0.245, 22, 16, skin); head.position.y = 1.63; g.add(head);
+  const ring = torus(0.245, 0.024, dark, 8, 26); ring.position.y = 1.63; g.add(ring);
+  for (const s of [-1, 1]) { const eye = sph(0.063, 14, 10, new THREE.MeshStandardMaterial({ color: '#fff', roughness: 0.4 })); eye.position.set(s * 0.095, 1.67, 0.215); g.add(eye); const pup = sph(0.036, 12, 8, dark); pup.position.set(s * 0.095, 1.67, 0.265); g.add(pup); }
+  const cap = cyl(0.25, 0.27, 0.2, 22, uni); cap.position.y = 1.86; g.add(cap);
+  const capTop = cyl(0.29, 0.25, 0.06, 22, uni); capTop.position.y = 1.97; g.add(capTop);
+  const brim = box(0.42, 0.035, 0.2, dark, 0.02); brim.position.set(0, 1.79, 0.25); brim.rotation.x = 0.16; g.add(brim);
+  const capBadge = cyl(0.055, 0.055, 0.025, 14, accent); capBadge.rotation.x = Math.PI / 2; capBadge.position.set(0, 1.88, 0.262); g.add(capBadge);
+  g.userData.arms = arms; g.userData.head = head;
+  return g;
+}
+
+// ---- office desk with CRT terminal, keyboard, paper stacks, lamp, nameplate ----
+function mkOfficeDesk(M, G, accent = '#ff4a3a') {
+  const d = grp();
+  const top = box(1.55, 0.08, 0.8, new THREE.MeshStandardMaterial({ color: '#5a3a22', roughness: 0.6 })); top.position.y = 0.86; d.add(top);
+  const trim = box(1.6, 0.035, 0.85, M.brass); trim.position.y = 0.81; d.add(trim);
+  for (const sx of [-0.68, 0.68]) for (const sz of [-0.3, 0.3]) { const leg = box(0.08, 0.82, 0.08, M.darkSteel); leg.position.set(sx, 0.41, sz); d.add(leg); }
+  const drawer = box(0.45, 0.2, 0.7, M.darkSteel); drawer.position.set(0.48, 0.68, 0); d.add(drawer);
+  const dh = box(0.22, 0.035, 0.04, M.brass); dh.position.set(0.48, 0.68, 0.36); d.add(dh);
+  // CRT terminal
+  const mon = grp(); mon.position.set(-0.34, 0.9, -0.12); mon.rotation.y = 0.2;
+  const mb = box(0.56, 0.44, 0.44, M.plasticWhite, 0.04); mb.position.y = 0.22; mon.add(mb);
+  const scr = gplane(0.42, 0.3, ART.labelCanvas(accent === '#3fd0e0' ? 'СЛОЙ 3' : 'УЧЁТ +1', { w: 384, h: 256, bg: '#04140c', fg: accent === '#3fd0e0' ? '#6ff2ff' : '#7dff8a', border: '#0f3a22', bw: 10, px: 84 })); scr.position.set(0, 0.23, 0.225); mon.add(scr);
+  const kb = box(0.5, 0.04, 0.2, M.plasticWhite); kb.position.set(0, 0.02, 0.33); mon.add(kb);
+  for (let i = 0; i < 9; i++) { const k = box(0.04, 0.018, 0.04, M.darkSteel); k.position.set(-0.17 + (i % 3) * 0.055 + Math.floor(i / 3) * 0.11 - 0.05, 0.048, 0.28 + Math.floor(i / 3) * 0); mon.add(k); }
+  d.add(mon);
+  // paper stacks, folders, stamp, mug, desk lamp
+  for (let s = 0; s < 2; s++) for (let k = 0; k < 5 + s * 2; k++) { const cd = box(0.3, 0.022, 0.34, k % 2 ? M.paper : M.plasticWhite); cd.position.set(0.22 + s * 0.34, 0.92 + k * 0.023, -0.12 + (k % 3) * 0.015); cd.rotation.y = (k % 4) * 0.05 - 0.08 + s * 0.12; d.add(cd); }
+  const folder = box(0.36, 0.06, 0.28, M.plasticYellow); folder.position.set(0.30, 0.955, 0.22); folder.rotation.y = -0.1; d.add(folder);
+  const mug = cyl(0.06, 0.05, 0.11, 12, M.plasticRed); mug.position.set(-0.66, 0.955, 0.2); d.add(mug);
+  const lp = cyl(0.018, 0.018, 0.5, 8, M.brass); lp.position.set(-0.7, 1.12, -0.22); d.add(lp);
+  const lsh = cone(0.15, 0.14, 14, new THREE.MeshStandardMaterial({ color: '#1f6b4a', roughness: 0.45, metalness: 0.3, side: THREE.DoubleSide }), true); lsh.position.set(-0.62, 1.36, -0.16); lsh.rotation.z = -0.4; d.add(lsh);
+  const lb = sph(0.045, 10, 8, G.warm); lb.position.set(-0.6, 1.31, -0.14); d.add(lb);
+  return d;
+}
+
 // =====================================================================
 // FACTORY — layer 2 machine hall
 // =====================================================================
@@ -202,14 +268,14 @@ export function makeAccounting(M, G) {
   }, { repeat: true, rx: 5, ry: 4, roughness: 0.5, metalness: 0.25 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.4); g.add(floor);
   // back wall
   const wallMat = canvasMat('accWall', 512, 512, (x) => { x.fillStyle = '#2b3142'; x.fillRect(0, 0, 512, 512); x.fillStyle = 'rgba(10,12,22,0.5)'; for (let k = 0; k < 8; k++) x.fillRect(0, k * 64, 512, 5); const rr = rng(66); for (let i = 0; i < 16; i++) { const xx = rr() * 512, yy = rr() * 512, rad = 50 + rr() * 120; const gr = x.createRadialGradient(xx, yy, 0, xx, yy, rad); gr.addColorStop(0, `rgba(10,10,20,${0.18 + rr() * 0.16})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(xx - rad, yy - rad, rad * 2, rad * 2); } }, { repeat: true, rx: 3, ry: 1.5, roughness: 0.9 });
-  const back = box(16, 9, 0.2, wallMat); back.position.set(0, 4.5, -4.6); g.add(back);
-  const ceil = box(16, 0.2, 11, new THREE.MeshStandardMaterial({ color: '#191d2c', roughness: 0.95 })); ceil.position.set(0, 8.4, 0.2); g.add(ceil);
+  const back = box(18, 12, 0.2, wallMat); back.position.set(0, 6.0, -4.6); g.add(back);
+  const ceil = box(20, 0.2, 18, new THREE.MeshStandardMaterial({ color: '#2a3046', roughness: 0.9 })); ceil.position.set(0, 8.4, 1.8); g.add(ceil);
   const pipe = STR(0.05);
   // overhead duct + rails + red alarm lamps
   g.add(pipe([-7.5, 7.7, -1.4], [7.5, 7.7, -1.4], M.steel, 0.34), pipe([-7.5, 7.6, -2.2], [7.5, 7.6, -2.2], M.rust, 0.2), pipe([-7.5, 7.5, 0.6], [7.5, 7.5, 0.6], M.darkSteel, 0.1));
   for (const x of [-4.3, 0, 4.3]) { const c = cyl(0.02, 0.02, 1.2, 6, M.blackMatte); c.position.set(x, 7.3, -0.6); g.add(c); const sh = cone(0.5, 0.3, 18, M.darkSteel, true); sh.position.set(x, 6.72, -0.6); g.add(sh); const bl = cyl(0.42, 0.42, 0.03, 18, new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false })); bl.position.set(x, 6.56, -0.6); g.add(bl); }
   // big neon sign + tally board
-  const sign = gplane(5.6, 0.78, ART.neonCanvas('СЛУЖБА УЧЁТА', '#ff4a3a', { bg: '#150608', border: '#ff4a3a', w: 1024, h: 140, px: 112, pad: 0.9 })); sign.position.set(0, 6.55, -4.45); g.add(sign);
+  const sign = gplane(5.6, 0.78, ART.neonCanvas('СЛУЖБА УЧЁТА', '#ff4a3a', { bg: '#150608', border: '#ff4a3a', w: 1024, h: 140, px: 112, pad: 0.9 })); sign.position.set(0, 6.3, -4.45); g.add(sign);
   const tally = (() => { const [c, x] = cvs(1024, 256); x.fillStyle = '#0c0608'; x.fillRect(0, 0, 1024, 256); x.strokeStyle = '#5a1a18'; x.lineWidth = 12; x.strokeRect(6, 6, 1012, 244); drawFitted(x, 'УЧТЕНО СЕГОДНЯ', 512, 66, 860, 64, { color: '#ff8a6a' }); drawFitted(x, '1 042 887', 512, 164, 880, 120, { color: '#ff4a3a' }); drawFitted(x, '+ 1', 900, 214, 160, 40, { color: '#7dff6a' }); return c; })();
   const tallyP = gplane(4.8, 1.2, tally); tallyP.position.set(0, 4.95, -4.45); g.add(tallyP);
   const wallPosterL = meshPlane(0.9, 1.2, ART.posterLayerCanvas()); wallPosterL.position.set(-5.6, 2.4, -4.48); g.add(wallPosterL);
@@ -264,24 +330,102 @@ export function makeAccounting(M, G) {
   const arm = mkRobotArm(M, G); arm.group.position.set(1.75, 0, -1.5); arm.group.scale.setScalar(0.82); g.add(arm.group);
 
   // side furnaces / server racks with red lights (left background)
-  for (let i = 0; i < 4; i++) { const rk = box(1.1, 3.0, 1.0, M.darkSteel); rk.position.set(-6.4 + i * 1.25, 1.5, -3.7); g.add(rk); for (let k = 0; k < 6; k++) { const lt = box(0.8, 0.04, 0.03, k % 3 ? G.neonRed : G.neonGreen); lt.position.set(-6.4 + i * 1.25, 0.6 + k * 0.36, -3.19); g.add(lt); } }
+  for (let i = 0; i < 3; i++) { const rk = box(1.1, 3.0, 1.0, M.darkSteel); rk.position.set(-6.4 + i * 1.25, 1.5, -3.98); g.add(rk); for (let k = 0; k < 6; k++) { const lt = box(0.8, 0.04, 0.03, k % 3 ? G.neonRed : G.neonGreen); lt.position.set(-6.4 + i * 1.25, 0.6 + k * 0.36, -3.47); g.add(lt); } }
 
   // hazard floor marks in front of bins
   for (const x of [2.4, 3.7, 5.0]) { const m = box(0.84, 0.014, 0.5, M.hazard); m.position.set(x, 0.012, -0.9); g.add(m); }
 
+  // ================= hall detail pass: lit ceiling, catwalk with 3D clerks, desks, cabinets =================
+  const clerks3d = [];
+  // roof trusses + longitudinal beams + sprinkler pipes (crisp geometry, no fog/bloom)
+  for (const z of [-3.8, -2.0, -0.2, 1.6, 3.4, 5.2, 7.0]) {
+    const tr = box(19.4, 0.26, 0.26, M.darkSteel); tr.position.set(0, 8.08, z); g.add(tr);
+    for (let k = -4; k <= 4; k++) { const dg = box(0.1, 0.9, 0.1, M.darkSteel); dg.position.set(k * 2.0, 8.08, z); dg.rotation.z = 0.72; g.add(dg); const dg2 = dg.clone(); dg2.rotation.z = -0.72; g.add(dg2); }
+  }
+  for (const x of [-6.2, -3.1, 0, 3.1, 6.2]) { const lb = box(0.22, 0.24, 16.4, M.metal); lb.position.set(x, 8.24, 2.1); g.add(lb); }
+  g.add(pipe([-9, 8.0, 5.4], [9, 8.0, 5.4], M.plasticRed, 0.08), pipe([-9, 7.92, 5.7], [9, 7.92, 5.7], M.steel, 0.06), pipe([-9, 8.0, 2.8], [9, 8.0, 2.8], M.copper, 0.07));
+  // recessed ceiling light troffers (emissive panels), placed between the trusses
+  for (const z of [-2.9, -0.9, 0.9, 4.1, 5.9]) for (const x of [-5.4, -1.8, 1.8, 5.4]) {
+    const fr = box(2.1, 0.1, 0.62, M.darkSteel); fr.position.set(x, 8.24, z); g.add(fr);
+    const lit = box(1.86, 0.05, 0.42, new THREE.MeshBasicMaterial({ color: '#fff0cf', toneMapped: false })); lit.position.set(x, 8.17, z); g.add(lit);
+  }
+  // hanging industrial pendant lamps (rods stop under the roof trusses)
+  for (const z of [0.1, 2.5, 4.8]) for (const x of [-4.2, -1.4, 1.4, 4.2]) {
+    const c = cyl(0.022, 0.022, 0.8, 6, M.blackMatte); c.position.set(x, 7.55, z); g.add(c);
+    const sh = cone(0.52, 0.36, 20, new THREE.MeshStandardMaterial({ color: '#3a4152', roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide }), true); sh.position.set(x, 7.18, z); g.add(sh);
+    const bl = cyl(0.44, 0.44, 0.04, 20, new THREE.MeshBasicMaterial({ color: '#ffe6b8', toneMapped: false })); bl.position.set(x, 7.0, z); g.add(bl);
+  }
+  // big header sign over the old neon sign + two wall clocks flanking it
+  const header = gplane(10.4, 0.78, ART.neonCanvas('УЧЁТ ВСЕХ И ВСЕГО • СЛУЖБА УЧЁТА', '#ffd45c', { bg: '#160c0a', border: '#ffb03a', w: 1280, h: 96, px: 68, pad: 0.92 })); header.position.set(0, 7.25, -4.44); g.add(header);
+  for (const [x, t] of [[-3.25, '04:30'], [3.25, '06:00']]) { const ck2 = ART.clockCanvas(); ck2.draw(t); const cp = gplane(0.62, 0.24, ck2.canvas); cp.position.set(x, 6.3, -4.44); g.add(cp); }
+  // pigeonhole document cabinet on the back wall (visible right of the tally board)
+  const pigeonCv = (() => { const [c, x] = cvs(512, 384); x.fillStyle = '#4a3a2e'; x.fillRect(0, 0, 512, 384); const rr = rng(812); for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { const px = 8 + i * 62, py = 8 + j * 62; x.fillStyle = '#241a14'; x.fillRect(px, py, 56, 56); const filled = rr() > 0.28; if (filled) { x.fillStyle = rr() > 0.5 ? '#e8dcc0' : '#d8c8a4'; x.fillRect(px + 8, py + 12 + rr() * 6, 40, 34); x.fillStyle = 'rgba(160,30,30,0.7)'; x.fillRect(px + 24, py + 26, 10, 4); } else { x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(px + 4, py + 4, 48, 48); } } return c; })();
+  {
+    const px0 = 2.75, py0 = 2.95, pw = 2.3, ph = 1.9;
+    const frame = box(pw + 0.12, ph + 0.12, 0.12, M.wood); frame.position.set(px0, py0, -4.44); g.add(frame);
+    const p = gplane(pw, ph, pigeonCv); p.position.set(px0, py0, -4.36); g.add(p);
+    const ribbon = gplane(pw * 0.82, 0.28, ART.labelCanvas('АРХИВ ЛАРЬКОВ • СЛОЙ 0', { w: 640, h: 96, bg: '#e6d8be', fg: '#5a1414', border: '#5a1414', bw: 8, px: 62 })); ribbon.position.set(px0, py0 + ph / 2 + 0.24, -4.35); g.add(ribbon);
+  }
+  // raised sorting catwalk behind the press, with railings, ladder and 4 clerks watching the line
+  const cwY = 2.05, cwZ = -2.75;
+  const deck = box(7.6, 0.14, 1.05, M.metal); deck.position.set(0, cwY, cwZ); g.add(deck);
+  const deckLip = box(7.7, 0.14, 0.07, M.hazard); deckLip.position.set(0, cwY, cwZ + 0.53); g.add(deckLip);
+  for (let k = 0; k <= 8; k++) { const px = -3.8 + k * 0.95; const post = box(0.07, 1.0, 0.07, M.steel); post.position.set(px, cwY + 0.55, cwZ + 0.48); g.add(post); }
+  for (const y of [cwY + 0.52, cwY + 0.98]) { const rail = box(7.7, 0.055, 0.055, M.steel); rail.position.set(0, y, cwZ + 0.48); g.add(rail); }
+  for (const lx of [-3.65, 3.65]) { const brace = box(0.1, cwY, 0.1, M.darkSteel); brace.position.set(lx, cwY / 2, cwZ + 0.3); g.add(brace); const brace2 = brace.clone(); brace2.position.z = cwZ - 0.3; g.add(brace2); }
+  // ladder leaning on the left end of the catwalk
+  {
+    const lad = grp(); lad.position.set(-3.78, 0, -1.68); lad.rotation.x = -0.26;
+    for (const s of [-0.24, 0.24]) { const lr = box(0.07, 2.32, 0.07, M.steel); lr.position.set(s, 1.16, 0); lad.add(lr); }
+    for (let i = 0; i < 6; i++) { const stp = box(0.5, 0.05, 0.09, M.steel); stp.position.set(0, 0.25 + i * 0.34, 0); lad.add(stp); }
+    g.add(lad);
+  }
+  for (const [x, ph, col, cap] of [[-2.8, 0.0, '#a32632', '#76161f'], [-1.2, 1.3, '#8f1d28', '#5e0c14'], [1.15, 2.2, '#a32632', '#76161f'], [2.75, 0.7, '#b02c36', '#6e121b']]) {
+    const ck = mkClerk3D(M, G, col, cap); ck.position.set(x, cwY + 0.07, cwZ - 0.05); ck.rotation.y = 0.08 * Math.sin(x * 2.1); ck.scale.setScalar(0.92); g.add(ck); clerks3d.push({ ck, ph, mode: 'catwalk' });
+  }
+  // floor clerk with a scanner at the scanning station + clerk pushing a folder cart on the left midground
+  { const ck = mkClerk3D(M, G, '#a32632', '#76161f'); ck.position.set(-2.75, 0, 0.72); ck.rotation.y = 2.72; g.add(ck); clerks3d.push({ ck, ph: 0.6, mode: 'scan' }); }
+  { const ck = mkClerk3D(M, G, '#8f1d28', '#5e0c14'); ck.position.set(-3.22, 0, -1.42); ck.rotation.y = 1.5; g.add(ck); clerks3d.push({ ck, ph: 2.4, mode: 'cart' }); }
+  // document carts with folders (left midground, behind the conveyor)
+  const mkCart = (x, z, ry, col) => {
+    const ct = grp(); ct.position.set(x, 0, z); ct.rotation.y = ry;
+    const frame = box(0.85, 0.08, 0.55, M.darkSteel); frame.position.y = 0.46; ct.add(frame);
+    for (const sx of [-0.34, 0.34]) for (const sz of [-0.2, 0.2]) { const leg = box(0.05, 0.44, 0.05, M.darkSteel); leg.position.set(sx, 0.22, sz); ct.add(leg); const wh = torus(0.06, 0.025, M.rubber, 6, 12); wh.rotation.y = Math.PI / 2; wh.position.set(sx, 0.06, sz); ct.add(wh); }
+    const shelf2 = box(0.85, 0.06, 0.55, M.darkSteel); shelf2.position.y = 0.88; ct.add(shelf2);
+    for (const sy of [0.5, 0.92]) for (let i = 0; i < 5; i++) { const f = box(0.13, 0.05, 0.4, [M.plasticRed, M.plasticYellow, M.paper, M.plasticBlue, M.plasticGreen][(i + (col ? 2 : 0)) % 5]); f.position.set(-0.3 + i * 0.15, sy + 0.06 + (i % 2) * 0.02, 0.02); f.rotation.y = (i - 2) * 0.04; ct.add(f); }
+    const hd = torus(0.035, 0.012, M.steel, 6, 12, Math.PI); hd.rotation.x = Math.PI / 2; hd.position.set(0.42, 0.88, 0.25); ct.add(hd);
+    g.add(ct);
+  };
+  mkCart(-2.45, -1.42, 0.2, 0); mkCart(-1.05, -2.1, 0.08, 1);
+  // clerks' desks with CRT terminals (left midground and right side of the hall)
+  const dskL = mkOfficeDesk(M, G, '#ff4a3a'); dskL.position.set(-2.6, 0, 1.65); dskL.rotation.y = 0.2; g.add(dskL);
+  const dskR = mkOfficeDesk(M, G, '#3fd0e0'); dskR.position.set(2.9, 0, 1.1); dskR.rotation.y = -0.45; g.add(dskR);
+  // filing cabinets + archive boxes at the far sides of the hall
+  for (const [x, z, ry] of [[-5.55, -1.6, 0.28], [5.75, -0.45, -0.35]]) {
+    const cg = grp(); cg.position.set(x, 0, z); cg.rotation.y = ry;
+    const cab = box(0.85, 1.55, 0.62, M.metal); cab.position.y = 0.775; cg.add(cab);
+    for (let k = 0; k < 4; k++) { const dr = box(0.74, 0.3, 0.04, M.darkSteel); dr.position.set(0, 0.24 + k * 0.37, 0.33); cg.add(dr); const hd = box(0.3, 0.04, 0.05, M.brass); hd.position.set(0, 0.3 + k * 0.37, 0.36); cg.add(hd); const lb2 = box(0.28, 0.12, 0.02, M.plasticWhite); lb2.position.set(0, 0.38 + k * 0.37, 0.36); cg.add(lb2); }
+    const topBox = mkCardboardBox(M, 0.6, 0.34, 0.44, 'АРХИВ', { bg: '#e6d8be', fg: '#5a1414' }); topBox.position.y = 1.55; topBox.rotation.y = 0.15; cg.add(topBox);
+    g.add(cg);
+  }
+  // floor zone arrows
+  for (const [x, z, ry] of [[-0.2, 2.9, 0], [0.2, 4.2, 0], [-1.8, 3.6, 0.9], [2.2, 3.4, -0.9]]) { const ar = gplane(0.55, 1.1, ART.labelCanvas('↑', { bg: 'rgba(0,0,0,0)', fg: 'rgba(255,212,90,0.75)', w: 128, h: 256, px: 150 }), { transparent: true }); ar.rotation.x = -Math.PI / 2; ar.rotation.z = ry; ar.position.set(x, 0.015, z); g.add(ar); }
+
   // ---- official notice easel with the re-sorting leaflet «ЛАРЁК 24 — МОЁ» (green UP arrow + signature) ----
   const leafG = grp(); leafG.position.set(0.85, 0, 1.95);
   const easelWood = new THREE.MeshStandardMaterial({ color: '#6b4a2a', roughness: 0.7 });
-  const lLegL = box(0.07, 2.95, 0.07, easelWood); lLegL.position.set(-0.56, 1.42, -0.22); lLegL.rotation.z = -0.15; lLegL.rotation.x = 0.12; leafG.add(lLegL);
-  const lLegR = lLegL.clone(); lLegR.position.x = 0.56; lLegR.rotation.z = 0.15; leafG.add(lLegR);
-  const lLegB = box(0.07, 2.7, 0.07, easelWood); lLegB.position.set(0, 1.3, 0.42); lLegB.rotation.x = -0.32; leafG.add(lLegB);
+  // A-frame easel: both front legs and the rear stay sit BEHIND the board, never across the leaflet
+  const lLegL = box(0.07, 2.95, 0.07, easelWood); lLegL.position.set(-0.56, 1.45, -0.17); lLegL.rotation.z = -0.12; lLegL.rotation.x = 0.085; leafG.add(lLegL);
+  const lLegR = lLegL.clone(); lLegR.position.x = 0.56; lLegR.rotation.z = 0.12; leafG.add(lLegR);
+  const lLegB = box(0.07, 2.95, 0.07, easelWood); lLegB.position.set(0, 1.4, -0.62); lLegB.rotation.x = 0.31; leafG.add(lLegB);
+  const lLegCross = box(0.9, 0.06, 0.05, easelWood); lLegCross.position.set(0, 0.62, -0.27); leafG.add(lLegCross);
   const lShelf = box(1.42, 0.06, 0.16, M.brass); lShelf.position.set(0, 1.05, 0.02); leafG.add(lShelf);
   const lBoard = box(1.5, 2.0, 0.05, new THREE.MeshStandardMaterial({ color: '#2a2230', roughness: 0.6, metalness: 0.3 })); lBoard.position.set(0, 1.95, -0.045); lBoard.rotation.x = -0.07; leafG.add(lBoard);
   const lLeaf = gplane(1.38, 1.84, ART.resortLeafletCanvas()); lLeaf.position.set(0, 1.95, -0.012); lLeaf.rotation.x = -0.07; leafG.add(lLeaf);
-  // glass clips holding the sheet
-  for (const sx of [-0.55, 0.55]) { const clip = box(0.1, 0.05, 0.04, M.steel); clip.position.set(sx, 2.86, -0.16); clip.rotation.x = -0.07; leafG.add(clip); }
-  // little green up-arrow lamp above the leaflet
-  const lArrow = gplane(0.36, 0.42, ART.labelCanvas('↑', { bg: 'rgba(0,0,0,0)', fg: '#2ec45a', w: 128, h: 160, px: 120, outline: '#0f4a22', outlineCol: '#0f4a22' }), { transparent: true }); lArrow.position.set(0, 3.06, -0.2); leafG.add(lArrow);
+  // steel clips IN FRONT of the sheet top edge holding it
+  for (const sx of [-0.55, 0.55]) { const clip = box(0.11, 0.06, 0.035, M.steel); clip.position.set(sx, 2.85, -0.062); clip.rotation.x = -0.07; leafG.add(clip); }
+  // green up-arrow lamp mounted on the top of the board
+  const lArrow = gplane(0.42, 0.5, ART.labelCanvas('↑', { bg: 'rgba(0,0,0,0)', fg: '#2ec45a', w: 128, h: 160, px: 120, outline: '#0f4a22', outlineCol: '#0f4a22' }), { transparent: true }); lArrow.position.set(0, 3.07, -0.105); leafG.add(lArrow);
   g.add(leafG);
 
   // ---- clerks' desk (left foreground) with stacks of stamped cards, stamp, lamp ----
@@ -299,8 +443,8 @@ export function makeAccounting(M, G) {
   g.add(desk);
 
   // ---- wall details: clock, framed rules, red lamps on the side columns, floor guide lines, extra racks ----
-  const clk2 = ART.clockCanvas(); const clkA = gplane(0.64, 0.26, (clk2.draw('7:00'), clk2.canvas)); clkA.position.set(-2.7, 5.0, -4.48); g.add(clkA);
-  const ruleP = meshPlane(1.0, 1.3, ART.postedCanvas('ПРАВИЛА УЧЁТА', '1. НЕ ЛОВИТЬ  2. УЧИТЫВАТЬ  3. ПЕРЕСОРТИРОВЫВАТЬ', '#e6d8be', '#7a1a1a', { px: 72, subPx: 40 })); ruleP.position.set(3.0, 3.3, -4.48); g.add(ruleP);
+  const clk2 = ART.clockCanvas(); const clkA = gplane(0.64, 0.26, (clk2.draw('7:00'), clk2.canvas)); clkA.position.set(-3.05, 5.15, -4.44); g.add(clkA);
+  const ruleP = meshPlane(1.0, 1.3, ART.postedCanvas('ПРАВИЛА УЧЁТА', '1. НЕ ЛОВИТЬ  2. УЧИТЫВАТЬ  3. ПЕРЕСОРТИРОВЫВАТЬ', '#e6d8be', '#7a1a1a', { px: 72, subPx: 40 })); ruleP.position.set(-2.55, 3.05, -4.42); g.add(ruleP);
   for (const sx of [-7.6, 7.6]) { for (let k = 0; k < 5; k++) { const rack = box(1.4, 1.9, 0.8, k % 2 ? M.darkSteel : M.metal); rack.position.set(sx, 1.0 + k * 0.0, -2.0 + k * 1.2); g.add(rack); for (let j = 0; j < 4; j++) { const bx = box(0.3, 0.24, 0.3, j % 2 ? M.cardboard : M.paper); bx.position.set(sx + (j - 1.5) * 0.32, 2.05, -2.0 + k * 1.2); bx.rotation.y = (j * 0.2); g.add(bx); } } }
   for (const [x, z] of [[-4.6, 2.2], [4.6, 2.2], [-4.6, -1.8], [4.6, -1.8]]) { const col = box(0.42, 8.4, 0.42, new THREE.MeshStandardMaterial({ color: '#3a4152', roughness: 0.8 })); col.position.set(x, 4.2, z); g.add(col); const stripe = box(0.46, 0.7, 0.46, M.hazard); stripe.position.set(x, 1.6, z); g.add(stripe); }
   for (const z of [0.6, 1.9]) { const gl = box(14, 0.012, 0.08, M.hazard); gl.position.set(0, 0.01, z); g.add(gl); }
@@ -328,6 +472,16 @@ export function makeAccounting(M, G) {
       scanBeam.material.opacity = 0.22 + 0.28 * Math.abs(Math.sin(sec * 5.5));
       arm.setPose(Math.sin(sec * 1.3) * 0.5 + 0.25, -0.9 + Math.sin(sec * 0.9 + 1) * 0.3, Math.sin(sec * 2.1) * 0.55);
       arm.spark.visible = Math.sin(sec * 3.1) > 0.6;
+      // 3D clerks: catwalk clerks lean / point at the sorting line, scanner clerk raises a hand, cart clerk pushes
+      clerks3d.forEach((o, i) => {
+        const ph = sec * 1.25 + o.ph;
+        o.ck.position.y = (o.mode === 'catwalk' ? 2.12 : 0) + Math.abs(Math.sin(ph * 0.9)) * 0.012;
+        o.ck.userData.head.rotation.z = Math.sin(ph * 0.6) * 0.07;
+        const [aL, aR] = o.ck.userData.arms;
+        if (o.mode === 'catwalk') { aR.rotation.x = -0.35 - Math.max(0, Math.sin(ph)) * 0.9; aL.rotation.x = 0.15 + Math.sin(ph * 0.7) * 0.2; }
+        else if (o.mode === 'scan') { aR.rotation.x = -0.6 - Math.abs(Math.sin(ph * 1.6)) * 0.7; aL.rotation.x = 0.1; }
+        else { aR.rotation.x = -0.95 + Math.sin(ph * 0.8) * 0.12; aL.rotation.x = -0.95 - Math.sin(ph * 0.8 + 1) * 0.1; }
+      });
     },
   };
 }

@@ -213,10 +213,10 @@ export function makeKiosk(M, G) {
   const can2 = mkCan(M, 'СУП', '#c98a1e'); can2.position.set(-0.9, ch + 0.075 + 0.108, 0.68); can2.rotation.y = 0.4; g.add(can2);
   // oil rag + wrench on counter
   const rag2 = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.2), new THREE.MeshStandardMaterial({ map: mkTex((() => { const [c, x] = cvs(128, 128); x.fillStyle = '#4b4338'; x.fillRect(0, 0, 128, 128); const rr = rng(5); for (let i = 0; i < 40; i++) { x.strokeStyle = i % 2 ? 'rgba(0,0,0,0.3)' : 'rgba(200,180,150,0.15)'; x.lineWidth = 2 + rr() * 4; x.beginPath(); x.moveTo(rr() * 128, rr() * 128); x.lineTo(rr() * 128, rr() * 128); x.stroke(); } return c; })()), roughness: 0.9 })); rag2.rotation.x = -Math.PI / 2; rag2.rotation.z = 0.4; rag2.position.set(-0.98, ch + 0.08, 0.96); g.add(rag2);
-  const wr = grp(); wr.position.set(-0.14, ch + 0.085, 0.66); wr.rotation.y = 0.5;
-  const wrb = box(0.2, 0.016, 0.03, M.steel); wr.add(wrb); const wrh = torus(0.035, 0.014, M.steel, 6, 12, Math.PI * 1.4); wrh.rotation.x = Math.PI / 2; wrh.position.x = 0.115; wr.add(wrh); g.add(wr);
-  // hero pistol on the counter (used in opening shot "положили на прилавок пистолет")
-  const pistol = mkPistol(M); pistol.position.set(0.42, ch + 0.085, 0.86); pistol.rotation.y = Math.PI * 0.62; pistol.scale.setScalar(1.35); g.add(pistol);
+  // hero pistol lying FLAT on its side on the counter, silhouette readable from the front
+  const pistol = grp();
+  const pistolModel = mkPistol(M); pistolModel.rotation.x = -Math.PI / 2; pistol.add(pistolModel);
+  pistol.position.set(0.30, ch + 0.075 + 0.032, 1.02); pistol.rotation.y = -0.24; pistol.scale.setScalar(1.45); g.add(pistol);
   // hero bundle (rag -> envelope -> list)
   const bundle = mkBundle(M, ART.envelopeCanvas(), ART.ragCanvas(), ART.listCanvas());
   // lie flat on the counter: rotate so the envelope front (+z) faces up toward camera-ish

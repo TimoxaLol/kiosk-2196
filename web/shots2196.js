@@ -23,10 +23,10 @@ const raw = [
       poseKeys: [[0.0, 'lean'], [0.9, 'table'], [1.4, 'lean']],
       exprKeys: [[0.0, 'tired'], [0.55, 'doubt'], [1.1, 'neutral'], [1.6, 'uneasy']],
       lookKeys: [[0.0, 0.15], [0.7, 0.4], [1.3, 0.05], [1.65, 0.25]] }], pistol: true },
-  { id: 'p02', t0: 1.9, t1: 5.35, set: 'kiosk', fov: 44, cam: [0.75, 1.5, 2.75], look: [0.28, 1.14, 0.86], camTo: [0.5, 1.42, 2.35], cropOk: true,
-    cast: [{ who: 'seller', pos: [-0.72, 0, 0.25], pose: 'table', expr: 'wary', look: 0.9,
-      poseKeys: [[1.9, 'table'], [2.7, 'chest'], [3.6, 'table'], [4.5, 'chest']],
-      exprKeys: [[1.9, 'neutral'], [2.65, 'wary'], [3.4, 'suspicious'], [4.1, 'uneasy'], [4.9, 'think']],
+  { id: 'p02', t0: 1.9, t1: 5.35, set: 'kiosk', fov: 46, cam: [0.55, 1.44, 2.7], look: [0.28, 1.34, 0.86], camTo: [0.42, 1.42, 2.45], lookTo: [0.22, 1.34, 0.86],
+    cast: [{ who: 'seller', pos: [-0.08, 0, 0.25], pose: 'table', expr: 'wary', look: 0.9,
+      poseKeys: [[1.9, 'lean'], [2.7, 'chest'], [3.6, 'lean'], [4.5, 'chest']],
+      exprKeys: [[1.9, 'tired'], [2.65, 'wary'], [3.4, 'suspicious'], [4.1, 'uneasy'], [4.9, 'think']],
       lookKeys: [[1.9, 0.8], [2.7, 0.95], [3.5, 0.8], [4.2, 0.95], [4.9, 0.7]] }], pistol: true, pistolFocus: true },
   { id: 'p03', t0: 5.35, t1: 9.2, set: 'city', fov: 64, cam: [0, 4.2, 17.5], look: [0, 4.2, -2.5], camTo: [0, 4.4, 16.4] },
   { id: 'p04', t0: 9.2, t1: 11.0, set: 'city', fov: 66, cam: [0, 1.2, 16.6], look: [0, 1.0, -2.5], camTo: [0, 5.6, 15.6],
@@ -155,11 +155,11 @@ const raw = [
       poseKeys: [[70.0, 'hold'], [70.9, 'pocket'], [71.7, 'hold']],
       exprKeys: [[70.0, 'cold'], [70.5, 'doubt'], [71.2, 'suspicious'], [71.85, 'smirk']],
       lookKeys: [[70.0, -0.15], [70.8, -0.45], [71.6, -0.1]] }] },
-  { id: 'p26', t0: 72.2, t1: 74.35, set: 'kiosk', fov: 44, cam: [0.55, 1.46, 2.4], look: [0.2, 1.14, 0.86], camTo: [0.4, 1.42, 2.15], cropOk: true,
-    cast: [{ who: 'stranger', pos: [0.62, 0, 1.62], pose: 'give', expr: 'talkCalm', look: 0.3,
+  { id: 'p26', t0: 72.2, t1: 74.35, set: 'kiosk', fov: 44, cam: [0.15, 1.5, 4.15], look: [0.2, 1.28, 0.95], camTo: [0.12, 1.46, 3.85], lookTo: [0.16, 1.26, 0.95],
+    cast: [{ who: 'stranger', pos: [0.62, 0, 1.62], y: 0.3, pose: 'give', expr: 'talkCalm', look: 0.3,
       poseKeys: [[72.2, 'give'], [73.15, 'table'], [73.5, 'hang'], [74.0, 'pocket']],
       exprKeys: [[72.2, 'neutral'], [73.1, 'cold'], [73.8, 'smirk']],
-      lookKeys: [[72.2, 0.3], [73.2, 0.6], [73.9, 0.2]] }], bundle: { k: 0, list: 0, put: [[72.35, 0], [73.1, 1]] }, pistol: false },
+      lookKeys: [[72.2, 0.3], [73.2, 0.6], [73.9, 0.2]] }], bundle: { k: 0, list: 0, put: [[72.35, 0], [73.1, 1]], dx: 0.14 }, pistol: false },
   { id: 'p27', t0: 74.35, t1: 79.0, set: 'kiosk', fov: 36, cam: [-0.02, 1.32, 2.1], look: [-0.02, 1.19, 0.84], camTo: [-0.02, 1.27, 1.86], cropOk: true,
     cast: [], bundle: { k: 0, list: 0, put: 1, sag: [[74.35, 1], [74.42, 0.25], [74.55, 0.08], [74.72, 0]] }, pistol: false, noCaptions: false },
   { id: 'p28', t0: 79.0, t1: 81.2, set: 'kiosk', fov: 36, cam: [-0.04, 1.34, 2.0], look: [-0.02, 1.2, 0.84], camTo: [-0.02, 1.3, 1.82], cropOk: true,
@@ -188,14 +188,18 @@ const raw = [
       poseKeys: [[99.95, 'pointL'], [101.0, 'pointL'], [101.8, 'palm'], [102.7, 'hold']],
       exprKeys: [[99.95, 'cold'], [100.4, 'doubt'], [101.1, 'suspicious'], [101.9, 'smirk'], [102.8, 'grin']],
       lookKeys: [[99.95, -0.5], [101.0, -0.3], [101.9, -0.65], [102.8, -0.4]] }] },
-  { id: 'p34', t0: 103.5, t1: 105.75, set: 'kiosk', fov: 44, cam: [0.62, 1.44, 2.55], look: [0.55, 1.24, 0.82], camTo: [0.5, 1.4, 2.3],
-    cast: [{ who: 'seller', pos: [-0.42, 0, 0.2], pose: 'table', expr: 'shock', look: 0.9,
+  { id: 'p34', t0: 103.5, t1: 105.75, set: 'kiosk', fov: 46, cam: [0.12, 1.6, 3.95], look: [-0.14, 1.46, 0.9], camTo: [0.04, 1.56, 3.6], lookTo: [-0.08, 1.44, 0.9],
+    cast: [{ who: 'seller', pos: SELL, pose: 'table', expr: 'shock', look: 0.9,
       poseKeys: [[103.5, 'table'], [104.3, 'chest'], [105.1, 'table']],
       exprKeys: [[103.5, 'shock'], [104.4, 'scared'], [105.15, 'uneasy']],
-      lookKeys: [[103.5, 0.9], [104.5, 0.7], [105.2, 0.95]] }] },
+      lookKeys: [[103.5, 0.9], [104.5, 0.7], [105.2, 0.95]] }], bundle: { k: 1, list: 1, put: 1 }, pistol: false },
   { id: 'p35', t0: 105.75, t1: 111.0, set: 'kiosk', fov: 34, cam: [-0.02, 1.34, 1.86], look: [-0.02, 1.2, 0.84], camTo: [-0.03, 1.28, 1.72], cropOk: true,
     cast: [], bundle: { k: 1, list: [[108.05, 0], [109.3, 1]], put: 1, tilt: [[105.8, 0], [107.6, 0.05], [109.4, 0.03], [110.4, 0]] }, pistol: false },
-  { id: 'p36', t0: 111.0, t1: 114.0, set: 'kiosk', fov: 46, cam: [0.6, 1.55, 3.5], look: [1.0, 1.68, -2.18], camTo: [0.85, 1.56, 3.15] },
+  { id: 'p36', t0: 111.0, t1: 114.0, set: 'kiosk', fov: 46, cam: [0.38, 1.62, 3.9], look: [-0.16, 1.5, 0.55], camTo: [0.3, 1.58, 3.6],
+    cast: [{ who: 'seller', pos: SELL0, pose: 'open', expr: 'neutral', look: 0.5,
+      poseKeys: [[111.0, 'open'], [111.75, 'shrug'], [112.5, 'open'], [113.3, 'table'], [113.75, 'chest']],
+      exprKeys: [[111.0, 'neutral'], [111.6, 'talkCalm'], [112.3, 'cold'], [113.1, 'smirk'], [113.7, 'uneasy']],
+      lookKeys: [[111.0, 0.45], [111.8, 0.65], [112.6, 0.3], [113.4, 0.6]] }], bundle: { k: 1, list: 1, put: 1 }, pistol: false },
   { id: 'p37', t0: 114.0, t1: 116.8, set: 'kiosk', fov: 26, cam: [0.0, 1.5, 1.5], look: [-0.02, 1.42, 0.76], camTo: [-0.02, 1.48, 1.38], cropOk: true,
     cast: [], bundle: { k: 1, list: 1, put: 1 }, pistol: false, uiShot: 'listTop' },
   { id: 'p38', t0: 116.8, t1: 121.6, set: 'kiosk', fov: 26, cam: [0.01, 1.16, 1.42], look: [-0.02, 1.13, 0.74], camTo: [0.0, 1.14, 1.3], cropOk: true,
@@ -215,7 +219,7 @@ const raw = [
   // ACT V ending — Служба учёта itself: the hall full of clerks and sorting lines (p41),
   // the official leaflet «ЛАРЁК 24 — МОЁ» with the green UP arrow shown by an inspector (p42),
   // then the leaflet close-up with its signature and УЧТЕНО stamp (p43).
-  { id: 'p41', t0: 130.1, t1: 132.0, set: 'accounting', fov: 58, cam: [0.1, 2.3, 9.4], look: [0.1, 2.8, -4.3], camTo: [0.08, 2.25, 9.0], lookTo: [0.08, 2.78, -4.3],
+  { id: 'p41', t0: 130.1, t1: 132.0, set: 'accounting', fov: 60, cam: [-0.2, 2.6, 9.9], look: [0.15, 2.1, -1.2], camTo: [-0.15, 2.55, 9.4], lookTo: [0.12, 2.1, -1.2],
     cast: [{ who: 'accountant', pos: [-1.5, 0, 2.6], pose: 'hold', expr: 'talkCalm', look: 0.55, prop: 'board', propSide: 'R',
       poseKeys: [[130.1, 'hold'], [130.8, 'point'], [131.35, 'hold'], [131.65, 'chest']],
       exprKeys: [[130.1, 'talkCalm'], [130.7, 'neutral'], [131.15, 'suspicious'], [131.6, 'smirk']],
@@ -224,8 +228,8 @@ const raw = [
       poseKeys: [[130.1, 'table'], [131.1, 'give'], [131.7, 'table']],
       exprKeys: [[130.1, 'neutral'], [130.9, 'talkCalm'], [131.5, 'grin']],
       lookKeys: [[130.1, -0.3], [131.0, -0.85], [131.6, -0.2]] }] },
-  { id: 'p42', t0: 132.0, t1: 135.1, set: 'accounting', fov: 56, cam: [1.35, 2.0, 6.35], look: [1.35, 1.6, 1.9], camTo: [1.35, 1.96, 5.85], lookTo: [1.32, 1.62, 1.9],
-    cast: [{ who: 'accountant', pos: [2.0, 0, 2.05], pose: 'hold', expr: 'talkCalm', look: -0.75, scale: 0.95,
+  { id: 'p42', t0: 132.0, t1: 135.1, set: 'accounting', fov: 56, cam: [1.45, 1.92, 6.5], look: [1.28, 1.72, 1.95], camTo: [1.42, 1.88, 6.05], lookTo: [1.25, 1.74, 1.95],
+    cast: [{ who: 'accountant', pos: [1.95, 0, 2.05], pose: 'hold', expr: 'talkCalm', look: -0.75, scale: 1.0,
       poseKeys: [[132.0, 'hold'], [132.5, 'pointL'], [134.2, 'pointL'], [134.7, 'chest']],
       exprKeys: [[132.0, 'neutral'], [132.5, 'talkCalm'], [133.1, 'doubt'], [133.75, 'suspicious'], [134.3, 'smirk']],
       lookKeys: [[132.0, -0.6], [133.0, -0.9], [134.0, -0.4]] }] },
@@ -233,7 +237,10 @@ const raw = [
   { id: 'p44', t0: 139.8, t1: TOTAL_SEC, set: 'choice', fov: 50, cam: [0, 1.6, 4], look: [0, 1.4, 0], choice: true },
 ];
 
-export const SHOTS = raw.map((s, i) => ({ ...s, idx: i, s: F(s.t0), e: i === raw.length - 1 ? TOTAL : F(s.t1) }));
+// Kiosk seller stands behind the tall counter: lift the actor card so the upper body, arms and
+// props clear the counter top (the counter edge hides anything behind it below ~0.9 m).
+const lift = (s) => ({ ...s, cast: s.cast ? s.cast.map(c => (s.set === 'kiosk' && c.who === 'seller' && c.y === undefined ? { ...c, y: 0.44 } : c)) : s.cast });
+export const SHOTS = raw.map(lift).map((s, i) => ({ ...s, idx: i, s: F(s.t0), e: i === raw.length - 1 ? TOTAL : F(s.t1) }));
 // contiguous coverage check
 for (let i = 1; i < SHOTS.length; i++) if (SHOTS[i].s !== SHOTS[i - 1].e) { console.warn('SHOT GAP', SHOTS[i - 1].id, SHOTS[i].id, SHOTS[i - 1].e, SHOTS[i].s); SHOTS[i].s = SHOTS[i - 1].e; }
 SHOTS[SHOTS.length - 1].e = TOTAL;
