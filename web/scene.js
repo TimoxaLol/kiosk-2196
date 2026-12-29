@@ -8,7 +8,10 @@ import { makeMats, mkPistol } from './props2196.js';
 import { makeKiosk, makeKioskExt, makeTower } from './sets2196.js';
 import { makeCity, makePits } from './worldA2196.js';
 import { makeFactory, makeTop, makeAccounting } from './worldB2196.js';
-import { drawCast } from './cast2196.js';
+import { drawCast, POSE, EXPR } from './cast2196.js';
+import { talkShape } from './lipsync.js';
+import { buildEnvs, tuneEnvIntensity } from './env2196.js';
+import { cloudSkyTexture } from './sky2196.js';
 const blinkAt = (f, seed) => ((f + seed * 97) % 211) < 6;
 import { CAPS } from './captions.js';
 import { WORDS } from './words.js';
@@ -60,6 +63,10 @@ const sets = {
 };
 for (const s of Object.values(sets)) scene.add(s.group);
 function showOnly(name) { for (const n in sets) sets[n].group.visible = (n === name); }
+// PMREM image-based lighting per set (built once): metals, glass and wet surfaces pick up the
+// set's practical lights as coloured reflections; matte materials only get a quiet fill.
+const ENVS = buildEnvs(renderer);
+for (const s of Object.values(sets)) tuneEnvIntensity(s.group);
 
 // ---- gradient backgrounds (crisp painterly skies, no textures fetching) ----
 function gradBg(stops) {
@@ -75,7 +82,7 @@ const BG = {
   city: gradBg([[0, '#070612'], [0.3, '#141030'], [0.55, '#2a1440'], [0.78, '#3a1428'], [1, '#120a14']]),
   pits: gradBg([[0, '#0c0812'], [0.35, '#2a1010'], [0.62, '#5a1e0c'], [0.85, '#c2491a'], [1, '#ff8a2a']]),
   factory: gradBg([[0, '#0a1622'], [0.5, '#173244'], [1, '#0c1a26']]),
-  top: gradBg([[0, '#2a1450'], [0.32, '#7a2a6a'], [0.56, '#e0623a'], [0.74, '#ffb35a'], [1, '#ffe0a8']]),
+  top: cloudSkyTexture(), // ray-marched volumetric golden-hour sky (baked once on CPU)
   accounting: gradBg([[0, '#0c0c14'], [0.5, '#1c1420'], [1, '#120c12']]),
 };
 
@@ -83,7 +90,7 @@ function applyLight(shot) {
   const set = shot.set, look = shot.look;
   const fx = look[0], fy = look[1], fz = look[2];
   scene.background = BG[set] || BG.kiosk;
-  scene.environment = null;
+  scene.environment = ENVS[set] || null;
   pA.intensity = 0; pB.intensity = 0; pC.intensity = 0;
   rimL.color.set('#9a7cff'); rimL.intensity = 0.7;
   let ext = 6;
@@ -187,25 +194,42 @@ const pool = new Map();
 function getActor(key) { if (!pool.has(key)) { const g = new THREE.Group(); g.userData.isActor = true; scene.add(g); pool.set(key, g); } return pool.get(key); }
 const tmpV = new THREE.Vector3();
 
-// Mouth motion: ONLY the Stranger talks, and only inside his four voiced lines, driven by word timings.
-// Only the character who really speaks a voiced dialogue line moves the lips, and only
-// inside that line's word timings; syllable count of the word drives the open/close shapes.
-function talkAmount(who, sec) {
-  for (const [a, b, sp] of TALK_LINES) {
-    if (sp !== who) continue;
-    const ws = WORDS[a].s - 0.03, we = WORDS[b].e + 0.03;
-    if (sec < ws || sec > we) continue;
-    let idx = -1;
-    for (let i = a; i <= b; i++) if (sec >= WORDS[i].s - 0.02 && sec <= WORDS[i].e + 0.03) { idx = i; break; }
-    if (idx < 0) return 0; // gap between words of the same line: mouth closes
-    const w = WORDS[idx], k = clamp((sec - w.s) / Math.max(0.08, w.e - w.s));
-    const txt = w.w.toLowerCase().replace(/[^а-яё]/g, '');
-    const vowels = Math.max(1, (txt.match(/[аеёиоуыэюя]/g) || []).length);
-    const env = Math.sin(Math.PI * clamp(k));
-    // 0 at the very edges of the word, peaks on each vowel nucleus
-    return clamp(0.05 + 0.95 * Math.pow(Math.abs(Math.sin(Math.PI * vowels * k)), 0.8) * (0.45 + 0.55 * env));
+// Acting helpers: pose / expression / look keys are blended over a short ease window so hands,
+// held props and faces never teleport between keys (syllable lip-sync lives in lipsync.js).
+function poseAt(keys, sec, fallbackName, win = 0.28) {
+  if (!Array.isArray(keys) || !keys.length) { const p = POSE[fallbackName] || POSE.hang; return { name: fallbackName, R: p.R, L: p.L }; }
+  let idx = -1; for (let i = 0; i < keys.length; i++) if (sec >= keys[i][0]) idx = i;
+  if (idx < 0) { const n = keys[0][1]; const p = POSE[n] || POSE.hang; return { name: n, R: p.R, L: p.L }; }
+  const n = keys[idx][1], p = POSE[n] || POSE.hang;
+  if (idx === 0) return { name: n, R: p.R, L: p.L };
+  const pn = keys[idx - 1][1], pp = POSE[pn] || POSE.hang, t = keys[idx][0];
+  const k = smooth(clamp((sec - t) / win));
+  if (k >= 1) return { name: n, R: p.R, L: p.L };
+  const mix = (A, B) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k)];
+  return { name: n, R: mix(pp.R, p.R), L: mix(pp.L, p.L) };
+}
+function exprAt(keys, sec, fallback, win = 0.26) {
+  if (!Array.isArray(keys) || !keys.length) return EXPR[fallback] || EXPR.neutral;
+  let idx = -1; for (let i = 0; i < keys.length; i++) if (sec >= keys[i][0]) idx = i;
+  if (idx <= 0) return EXPR[idx < 0 ? keys[0][1] : keys[0][1]] || EXPR.neutral;
+  const cur = EXPR[keys[idx][1]] || EXPR.neutral, prev = EXPR[keys[idx - 1][1]] || EXPR.neutral, t = keys[idx][0];
+  const k = smooth(clamp((sec - t) / win));
+  if (k >= 1) return cur;
+  const out = { ...prev };
+  for (const key of new Set([...Object.keys(prev), ...Object.keys(cur)])) {
+    const a = prev[key], b = cur[key];
+    if (typeof b === 'number') out[key] = lerp(typeof a === 'number' ? a : b, b, k);
+    else out[key] = k >= 0.5 ? b : a;
   }
-  return 0;
+  return out;
+}
+function numAt(keys, sec, fallback, win = 0.24) {
+  if (!Array.isArray(keys) || !keys.length) return fallback;
+  let idx = -1; for (let i = 0; i < keys.length; i++) if (sec >= keys[i][0]) idx = i;
+  if (idx <= 0) return idx < 0 ? keys[0][1] : keys[0][1];
+  const cur = keys[idx][1], prev = keys[idx - 1][1], t = keys[idx][0];
+  if (sec - t >= win) return cur;
+  return lerp(prev, cur, smooth((sec - t) / win));
 }
 function resolvePose(p) { if (typeof p === 'string') return { pose: p, R: p, L: p }; return p || { pose: 'hang', R: 'hang', L: 'hang' }; }
 
@@ -213,13 +237,17 @@ function placeActors(shot, sec, f, camPos) {
   for (const g of pool.values()) { g.visible = false; g.clear(); }
   const sc = shot.actorScale || 1;
   (shot.cast || []).forEach((c, i) => {
-    let pose = c.pose || 'hang', expr = c.expr || 'neutral', look = c.look || 0, prop = c.prop || null, propSide = c.propSide || 'R';
-    if (Array.isArray(c.poseKeys)) for (const [t, v] of c.poseKeys) if (sec >= t) pose = typeof v === 'string' ? v : v.pose;
-    if (Array.isArray(c.exprKeys)) for (const [t, v] of c.exprKeys) if (sec >= t) expr = v;
-    if (Array.isArray(c.lookKeys)) for (const [t, v] of c.lookKeys) if (sec >= t) look = v;
+    const ps = poseAt(c.poseKeys, sec, c.pose || 'hang');
+    const exprObj = exprAt(c.exprKeys, sec, c.expr || 'neutral');
+    const look = numAt(c.lookKeys, sec, c.look || 0);
+    // prop is held ONLY while the script says so: propKeys [[t, 'pistol'], [t2, null]] overrides c.prop
+    let prop = c.prop || null, propSide = c.propSide || 'R';
+    if (Array.isArray(c.propKeys)) prop = pickKeys(c.propKeys, sec, prop);
+    if (Array.isArray(c.propSideKeys)) propSide = pickKeys(c.propSideKeys, sec, propSide);
+    const tk = talkShape(c.who, sec);
     const st = {
-      pose, expr, look, prop, propSide,
-      talk: talkAmount(c.who, sec),
+      pose: ps.name, poseR: ps.R, poseL: ps.L, exprObj, look, prop, propSide,
+      talk: tk.open, talkW: tk.wide, talkTeeth: tk.teeth,
       blink: !!blinkAt(f, (c.who.charCodeAt(0) + c.who.length + i * 7) % 19),
       lean: (c.lean || 0) + Math.sin(sec * 1.4 + i * 1.7) * 0.016,
       tilt: Math.sin(sec * 0.95 + i * 0.8) * 0.01,

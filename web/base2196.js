@@ -65,18 +65,73 @@ export function wrapFitted(g, text, maxW, px, opt = {}) {
   return { lines, px };
 }
 
-// ---------- PBR-ish textured material from a painter (albedo + bump normal) ----------
+// ---------- PBR maps derived from a painted albedo (normal + roughness) ----------
+// Height = luminance of the painted canvas; a Sobel filter turns it into a tangent-space normal map
+// (brick mortar sinks, panel seams groove, wood grain and card creases catch the key light), and a
+// quiet luminance-driven roughness map breaks up specular response so surfaces stop looking flat.
+const _nrmCache = new Map();
+export function deriveNormalCanvas(src, strength = 2.2) {
+  const w = src.width, h = src.height;
+  const sd = src.getContext('2d').getImageData(0, 0, w, h).data;
+  const L = new Float32Array(w * h);
+  for (let i = 0, j = 0; i < L.length; i++, j += 4) L[i] = (0.299 * sd[j] + 0.587 * sd[j + 1] + 0.114 * sd[j + 2]) / 255;
+  const [oc, og] = cvs(w, h); const od = og.createImageData(w, h); const o = od.data;
+  const at = (x, y) => L[((y + h) % h) * w + ((x + w) % w)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
+    const dy = (at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
+    let nx = -dx * strength, ny = dy * strength, nz = 1;
+    const il = 1 / Math.hypot(nx, ny, nz); nx *= il; ny *= il; nz *= il;
+    const j = (y * w + x) * 4;
+    o[j] = Math.round((nx * 0.5 + 0.5) * 255); o[j + 1] = Math.round((ny * 0.5 + 0.5) * 255); o[j + 2] = Math.round((nz * 0.5 + 0.5) * 255); o[j + 3] = 255;
+  }
+  og.putImageData(od, 0, 0); return oc;
+}
+export function deriveRoughCanvas(src, bias = 0.82, contrast = 0.55) {
+  const w = src.width, h = src.height;
+  const sd = src.getContext('2d').getImageData(0, 0, w, h).data;
+  const [oc, og] = cvs(w, h); const od = og.createImageData(w, h); const o = od.data;
+  let seed = 1234567;
+  for (let i = 0, j = 0; i < w * h; i++, j += 4) {
+    const l = (0.299 * sd[j] + 0.587 * sd[j + 1] + 0.114 * sd[j + 2]) / 255;
+    seed = (seed * 1664525 + 1013904223) >>> 0; const n = (seed / 4294967296 - 0.5) * 0.10;
+    const v = Math.min(1, Math.max(0.35, bias + (0.5 - l) * contrast + n));
+    const g = Math.round(v * 255); o[j] = g; o[j + 1] = g; o[j + 2] = g; o[j + 3] = 255;
+  }
+  og.putImageData(od, 0, 0); return oc;
+}
+
+// ---------- PBR textured material from a painter (albedo + derived normal/roughness) ----------
 const _texCache = new Map();
 export function canvasMat(key, w, h, painter, opt = {}) {
   if (_texCache.has(key)) return _texCache.get(key);
   const [c, g] = cvs(w, h); painter(g, w, h);
-  const map = mkTex(c, { repeat: opt.repeat !== false ? THREE.RepeatWrapping : false });
+  const wrap = opt.repeat !== false ? THREE.RepeatWrapping : false;
+  const map = mkTex(c, { repeat: wrap });
   if (opt.rx || opt.ry) map.repeat.set(opt.rx || 1, opt.ry || 1);
   const matOpt = { map, roughness: opt.roughness ?? 0.8, metalness: opt.metalness ?? 0.0, ...(opt.extra || {}) };
+  if (opt.pbr !== false) {
+    const ns = opt.normalStrength ?? 2.2;
+    if (ns > 0) {
+      const nk = 'N|' + key + '|' + ns;
+      let nc = _nrmCache.get(nk); if (!nc) { nc = deriveNormalCanvas(c, ns); _nrmCache.set(nk, nc); }
+      const nm = mkTex(nc, { repeat: wrap, srgb: false });
+      if (opt.rx || opt.ry) nm.repeat.set(opt.rx || 1, opt.ry || 1);
+      matOpt.normalMap = nm; matOpt.normalScale = new THREE.Vector2(opt.normalScale ?? 0.9, opt.normalScale ?? 0.9);
+    }
+    if (opt.roughMap !== false) {
+      const rk = 'R|' + key + '|' + (opt.roughBias ?? 0.82) + '|' + (opt.roughContrast ?? 0.55);
+      let rc = _nrmCache.get(rk); if (!rc) { rc = deriveRoughCanvas(c, opt.roughBias ?? 0.82, opt.roughContrast ?? 0.55); _nrmCache.set(rk, rc); }
+      const rm = mkTex(rc, { repeat: wrap, srgb: false });
+      if (opt.rx || opt.ry) rm.repeat.set(opt.rx || 1, opt.ry || 1);
+      matOpt.roughnessMap = rm;
+    }
+  }
   if (opt.emissive) { matOpt.emissive = new THREE.Color(opt.emissive); matOpt.emissiveIntensity = opt.emissiveIntensity ?? 1; if (opt.emissiveMap) matOpt.emissiveMap = map; }
   if (opt.transparent) { matOpt.transparent = true; }
   if (opt.side) matOpt.side = opt.side;
   const m = new THREE.MeshStandardMaterial(matOpt);
+  m.envMapIntensity = opt.env ?? (opt.metalness >= 0.4 ? 0.9 : 0.5);
   _texCache.set(key, m); return m;
 }
 // Unlit bright sign material (neon / LED / screens): still crisp, punchy colour.

@@ -81,7 +81,7 @@ const raw = [
       exprKeys: [[32.1, 'wary'], [33.0, 'talkCalm'], [33.7, 'smile']],
       lookKeys: [[32.1, -0.4], [33.1, -0.2], [33.8, -0.6]] }], scale: 1.0 },
   { id: 'p13', t0: 34.3, t1: 37.85, set: 'kiosk', fov: 46, cam: [0.0, 1.5, 3.35], look: [0.02, 1.3, 0.55], camTo: [-0.02, 1.46, 2.95],
-    cast: [{ who: 'seller', pos: SELL0, pose: 'give', expr: 'smirk', look: 0.2, prop: 'pistol', propSide: 'L',
+    cast: [{ who: 'seller', pos: SELL0, pose: 'give', expr: 'smirk', look: 0.2,
       poseKeys: [[34.4, 'table'], [34.9, 'give'], [35.8, 'give'], [36.6, 'smirk'], [36.9, 'give']],
       exprKeys: [[34.3, 'neutral'], [35.0, 'smirk'], [36.0, 'cold'], [36.8, 'smirk'], [37.4, 'neutral']],
       lookKeys: [[34.3, 0.2], [35.1, 0.0], [36.2, 0.35], [36.9, 0.1], [37.5, 0.3]] }] },
@@ -145,16 +145,21 @@ const raw = [
       poseKeys: [[64.7, 'hang'], [65.8, 'hold'], [66.8, 'hang']],
       exprKeys: [[64.7, 'neutral'], [65.6, 'cold'], [66.5, 'smirk']],
       lookKeys: [[64.7, -0.9], [66.0, -0.85], [66.9, -0.7]] }] },
-  { id: 'p24', t0: 67.2, t1: 70.0, set: 'kiosk', fov: 42, cam: [0.5, 1.56, 3.25], look: [0.55, 1.42, 1.6], camTo: [0.5, 1.54, 2.95], cropOk: true,
+  { id: 'p24', t0: 67.2, t1: 69.62, set: 'kiosk', fov: 42, cam: [0.5, 1.56, 3.25], look: [0.55, 1.42, 1.6], camTo: [0.5, 1.54, 2.95], cropOk: true,
     cast: [{ who: 'stranger', pos: STRG, pose: 'hold', expr: 'talkCalm', look: -0.25,
       poseKeys: [[67.3, 'hold'], [68.5, 'chest'], [69.5, 'hold']],
       exprKeys: [[67.3, 'cold'], [68.3, 'neutral'], [69.2, 'smirk'], [69.85, 'cold']],
       lookKeys: [[67.3, -0.25], [68.2, -0.05], [69.1, -0.35], [69.85, -0.15]] }] },
-  { id: 'p25', t0: 70.0, t1: 72.2, set: 'kiosk', fov: 38, cam: [0.56, 1.5, 2.85], look: [0.56, 1.44, 1.62], camTo: [0.54, 1.48, 2.65], cropOk: true,
-    cast: [{ who: 'stranger', pos: STRG, pose: 'hold', expr: 'talkCalm', look: -0.15,
-      poseKeys: [[70.0, 'hold'], [70.9, 'pocket'], [71.7, 'hold']],
-      exprKeys: [[70.0, 'cold'], [70.5, 'doubt'], [71.2, 'suspicious'], [71.85, 'smirk']],
-      lookKeys: [[70.0, -0.15], [70.8, -0.45], [71.6, -0.1]] }] },
+  { id: 'p25', t0: 69.62, t1: 72.2, set: 'kiosk', fov: 50, cam: [0.06, 1.6, 4.4], look: [0.08, 1.4, 0.95], camTo: [0.02, 1.57, 4.1], lookTo: [0.06, 1.39, 0.95], cropOk: true,
+    // two-shot so the seller is ON SCREEN while he asks «Какой товар?» (lip-sync reads his syllables)
+    cast: [{ who: 'seller', pos: SELL, pose: 'open', expr: 'neutral', look: 0.85,
+      poseKeys: [[69.62, 'open'], [70.5, 'give'], [71.1, 'chest'], [71.7, 'side']],
+      exprKeys: [[69.62, 'neutral'], [70.4, 'wary'], [71.2, 'suspicious'], [71.85, 'uneasy']],
+      lookKeys: [[69.62, 0.8], [70.8, 0.9], [71.6, 0.85]] },
+           { who: 'stranger', pos: STRG, pose: 'hold', expr: 'talkCalm', look: -0.15,
+      poseKeys: [[69.62, 'hold'], [70.9, 'pocket'], [71.7, 'hold']],
+      exprKeys: [[69.62, 'cold'], [70.5, 'doubt'], [71.2, 'suspicious'], [71.85, 'smirk']],
+      lookKeys: [[69.62, -0.15], [70.8, -0.45], [71.6, -0.1]] }] },
   { id: 'p26', t0: 72.2, t1: 74.35, set: 'kiosk', fov: 44, cam: [0.30, 1.5, 4.15], look: [0.35, 1.28, 0.95], camTo: [0.27, 1.46, 3.85], lookTo: [0.31, 1.26, 0.95],
     cast: [{ who: 'stranger', pos: [0.62, 0, 1.62], y: 0.3, pose: 'give', expr: 'talkCalm', look: 0.3,
       poseKeys: [[72.2, 'give'], [73.15, 'table'], [73.5, 'hang'], [74.0, 'pocket']],
@@ -183,8 +188,13 @@ const raw = [
       poseKeys: [[96.5, 'hold'], [98.0, 'chest'], [98.9, 'hold']],
       exprKeys: [[96.5, 'cold'], [97.6, 'neutral'], [98.9, 'smirk']],
       lookKeys: [[96.5, -0.1], [98.0, -0.35], [98.9, -0.1]] }] },
-  { id: 'p33', t0: 99.9, t1: 103.5, set: 'kiosk', fov: 38, cam: [0.56, 1.52, 2.9], look: [0.56, 1.45, 1.62], camTo: [0.52, 1.48, 2.62], cropOk: true,
-    cast: [{ who: 'stranger', pos: STRG, pose: 'pointL', expr: 'talkCalm', look: -0.5,
+  { id: 'p33', t0: 99.9, t1: 103.5, set: 'kiosk', fov: 48, cam: [0.12, 1.6, 4.35], look: [0.14, 1.4, 0.95], camTo: [0.08, 1.57, 4.0], lookTo: [0.12, 1.39, 0.95], cropOk: true,
+    // two-shot: the seller answers «Всё, что ты копил.» on screen, then the stranger reacts
+    cast: [{ who: 'seller', pos: SELL, pose: 'table', expr: 'cold', look: 0.85,
+      poseKeys: [[99.95, 'table'], [100.15, 'open'], [100.9, 'chest'], [101.8, 'table'], [102.7, 'hold']],
+      exprKeys: [[99.95, 'cold'], [100.2, 'talkCalm'], [101.0, 'neutral'], [101.9, 'uneasy'], [102.8, 'wary']],
+      lookKeys: [[99.95, 0.85], [101.0, 0.9], [102.0, 0.8], [102.8, 0.9]] },
+           { who: 'stranger', pos: STRG, pose: 'pointL', expr: 'talkCalm', look: -0.5,
       poseKeys: [[99.95, 'pointL'], [101.0, 'pointL'], [101.8, 'palm'], [102.7, 'hold']],
       exprKeys: [[99.95, 'cold'], [100.4, 'doubt'], [101.1, 'suspicious'], [101.9, 'smirk'], [102.8, 'grin']],
       lookKeys: [[99.95, -0.5], [101.0, -0.3], [101.9, -0.65], [102.8, -0.4]] }] },
@@ -212,7 +222,8 @@ const raw = [
 
   // ---------- ACT V: the choice ----------
   { id: 'p40', t0: 125.4, t1: 130.1, set: 'kiosk', fov: 42, cam: [0.1, 1.5, 3.3], look: [0.05, 1.42, 0.45], camTo: [0.02, 1.48, 2.75],
-    cast: [{ who: 'seller', pos: SELL0, pose: 'holdR', expr: 'wary', look: 0.2, prop: 'pistol', propSide: 'R',
+    cast: [{ who: 'seller', pos: SELL0, pose: 'holdR', expr: 'wary', look: 0.2, propSide: 'R',
+      propKeys: [[128.55, 'pistol'], [129.35, null]],
       poseKeys: [[125.6, 'hold'], [126.9, 'holdR'], [127.8, 'chest'], [128.7, 'holdR'], [129.4, 'up']],
       exprKeys: [[125.5, 'wary'], [126.2, 'think'], [127.0, 'determined'], [127.9, 'smirk'], [128.8, 'determined'], [129.6, 'wary']],
       lookKeys: [[125.6, 0.1], [126.9, 0.55], [127.8, 0.2], [128.7, 0.6], [129.5, 0.35]] }] },
@@ -244,4 +255,14 @@ export const SHOTS = raw.map(lift).map((s, i) => ({ ...s, idx: i, s: F(s.t0), e:
 // contiguous coverage check
 for (let i = 1; i < SHOTS.length; i++) if (SHOTS[i].s !== SHOTS[i - 1].e) { console.warn('SHOT GAP', SHOTS[i - 1].id, SHOTS[i].id, SHOTS[i - 1].e, SHOTS[i].s); SHOTS[i].s = SHOTS[i - 1].e; }
 SHOTS[SHOTS.length - 1].e = TOTAL;
-export const TALK_LINES = [[120, 122, 'seller'], [157, 158, 'stranger'], [159, 163, 'seller'], [192, 198, 'stranger']]; // on-screen dialogue lines: [first word, last word, speaker]
+// Voiced lines: [first word index, last word index, who speaks]. The story is narrated by the
+// seller (first person), so narration segments belong to 'seller' too: whenever the seller is in
+// frame his lips read the syllables, and when he is off-screen nobody moves. The Stranger speaks
+// only his two quoted lines («Сколько?» at 98.09 s and «Минута. Потом я иду к другому ларьку»).
+export const TALK_LINES = [
+  [0, 156, 'seller'],     // narration + «Какой товар?» (seller's own voice)
+  [157, 158, 'stranger'], // «Сколько?»
+  [159, 191, 'seller'],   // «Всё, что ты копил.» + narration + «Он сказал:»
+  [192, 198, 'stranger'], // «Минута. Потом я иду к другому ларьку»
+  [199, 229, 'seller'],   // narration to the end / «Что делаешь?»
+];

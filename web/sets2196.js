@@ -4,6 +4,7 @@ import { cvs, mkTex, rng, canvasMat, glowMat, grp, place, box, cyl, sph, torus, 
 import * as ART from './art2196.js';
 import { makeMats, mkBottle, mkCan, mkTapeRoll, mkBoot, mkCarton, mkCardboardBox, mkCrate, mkJar, mkPistol, mkBundle, mkCart, mkCableBundle } from './props2196.js';
 import { detailKiosk, detailKioskExt } from './detail2196.js';
+import { splatMat, SPLAT_PAINT } from './splat2196.js';
 
 const clone = (o) => o.clone(true);
 export function gplane(w, h, canvas, opt = {}) {
@@ -254,7 +255,32 @@ export function makeKioskExt(M, G, makeTower) {
   const g = grp();
   const r = rng(4242);
   // ground: wet asphalt street + puddles
-  const street = plane(60, 60, M.asphalt); street.rotation.x = -Math.PI / 2; street.position.y = 0; g.add(street);
+  // wet asphalt via splatting: aggregate asphalt + mirror puddle pools + scuffed paint/grime
+  const streetMask = (gg, w, h) => {
+    gg.fillStyle = 'rgb(255,0,0)'; gg.fillRect(0, 0, w, h);
+    const rr = rng(9090);
+    for (let k = 0; k < 26; k++) {
+      const cx = rr() * w, cy = h * (0.42 + rr() * 0.36), rx = 18 + rr() * 70, ry = 8 + rr() * 34;
+      const gr = gg.createRadialGradient(cx, cy, 0, cx, cy, rx);
+      gr.addColorStop(0, 'rgba(0,255,0,0.95)'); gr.addColorStop(0.55, 'rgba(0,255,0,0.55)'); gr.addColorStop(1, 'rgba(0,255,0,0)');
+      gg.fillStyle = gr; gg.save(); gg.translate(cx, cy); gg.scale(1, ry / rx); gg.beginPath(); gg.arc(0, 0, rx, 0, 6.3); gg.fill(); gg.restore();
+    }
+    for (let k = 0; k < 16; k++) { // scuffed paint / kerb grime (blue)
+      const cx = rr() * w, cy = h * (0.3 + rr() * 0.5), rx = 14 + rr() * 46, ry = 4 + rr() * 12;
+      const gr = gg.createRadialGradient(cx, cy, 0, cx, cy, rx);
+      gr.addColorStop(0, 'rgba(0,0,255,0.7)'); gr.addColorStop(1, 'rgba(0,0,255,0)');
+      gg.fillStyle = gr; gg.save(); gg.translate(cx, cy); gg.scale(1, ry / rx); gg.beginPath(); gg.arc(0, 0, rx, 0, 6.3); gg.fill(); gg.restore();
+    }
+  };
+  const streetMat = splatMat('extStreet', {
+    layers: [
+      { painter: SPLAT_PAINT.asphalt, normalStrength: 2.2, scale: 22 },
+      { painter: SPLAT_PAINT.puddle, normalStrength: 0.5, scale: 9 },
+      { painter: SPLAT_PAINT.wornPaint, normalStrength: 1.8, scale: 13 },
+    ],
+    mask: streetMask, rough: [0.72, 0.06, 0.8], metalness: 0.0, normalScale: 0.7, tint: '#d8d4e4', env: 0.7,
+  });
+  const street = plane(60, 60, streetMat); street.rotation.x = -Math.PI / 2; street.position.y = 0; g.add(street);
   // puddles: glossy rain pools that catch the neon instead of black holes
   const puddleMat = new THREE.MeshStandardMaterial({ color: '#33456e', roughness: 0.08, metalness: 0.45, emissive: '#101a2e', emissiveIntensity: 0.6 });
   for (const [x, z, w, d, rot] of [[0.6, 3.4, 2.6, 1.1, 0.2], [-2.4, 4.6, 1.8, 0.7, -0.3], [2.4, 2.2, 1.3, 0.6, 0.6], [0.2, 6.2, 2.2, 0.8, 0.05]]) { const p = new THREE.Mesh(new THREE.CircleGeometry(1, 28), puddleMat); p.rotation.x = -Math.PI / 2; p.rotation.z = rot; p.scale.set(w / 2, d / 2, 1); p.position.set(x, 0.014, z); g.add(p); }

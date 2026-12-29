@@ -119,7 +119,7 @@ function ikArm(S, H, a, b, handOff, eb) {
 // arms are SHORT — hand anchors never pull them into long noodles.
 const SHOULDER_R = [598, 472], SHOULDER_L = [302, 472];
 const ELBOW = { open: 'low', palm: 'low', shrug: 'out', up: 'up', point: 'out', pointL: 'out' };
-const POSE = {
+export const POSE = {
   hang:  { R: [612, 652], L: [288, 652] },
   hold:  { R: [546, 606], L: [354, 606] },
   holdL: { R: [580, 648], L: [330, 572] },
@@ -390,7 +390,7 @@ function gfill(g, x0, y0, x1, y1, stops) {
 // ----- main card renderer -----
 export function drawCast(g, who, o = {}, f = 0) {
   const C = CAST[who] || CAST.stranger;
-  const E = EXPR[o.expr || 'neutral'] || EXPR.neutral;
+  const E = o.exprObj || EXPR[o.expr || 'neutral'] || EXPR.neutral;
   g.clearRect(0, 0, 900, 1000);
   g.save();
   g.lineJoin = 'round'; g.lineCap = 'round';
@@ -404,7 +404,7 @@ export function drawCast(g, who, o = {}, f = 0) {
   const poseName = o.pose || 'hang';
   const pose = POSE[poseName] || POSE.hang;
   const eb = ELBOW[poseName];
-  const R = pose.R.slice(), L = pose.L.slice();
+  const R = (o.poseR || pose.R).slice(), L = (o.poseL || pose.L).slice();
   const holdProp = o.prop && PROPS[o.prop];
 
   // ---- short trouser legs + cuffs + chunky boots ----
@@ -625,11 +625,13 @@ export function drawCast(g, who, o = {}, f = 0) {
   }
   // mouth — fixed anchor, clamped radii (always inside the face contour)
   const MX = HX, MY = MOUTH_Y;
-  const talk = clamp(o.talk || 0, 0, 1), talkW = o.talkW === undefined ? 1 : o.talkW;
-  if (talk > 0.03) {
-    const rx = Math.min(MOUTH_MAX_RX, (22 + 20 * talkW) * (0.74 + 0.26 * talk));
-    const ry = Math.min(MOUTH_MAX_RY, 4 + 17 * talk);
-    drawOpenMouth(g, MX, MY, rx, ry, 0.85 + 0.1 * talkW, 0.1);
+  const talk = clamp(o.talk || 0, 0, 1), talkW = o.talkW === undefined ? 0.55 : clamp(o.talkW, 0, 1);
+  if (talk > 0.035) {
+    // syllable articulation: round vowels (о/у) → narrow tall opening, wide vowels (и/э/а) → spread
+    const rx = Math.min(MOUTH_MAX_RX, lerp(18, 50, talkW) * (0.86 + 0.14 * talk));
+    const ry = Math.min(MOUTH_MAX_RY, 3.2 + 16.8 * talk * (0.88 + 0.12 * (1 - talkW)));
+    const teeth = clamp(o.talkTeeth === undefined ? 0.55 : o.talkTeeth, 0, 1);
+    drawOpenMouth(g, MX, MY, rx, ry, teeth, lerp(0.02, 0.12, talkW));
   } else if (E.open) {
     const rx = Math.min(MOUTH_MAX_RX, 26 * (E.openW ?? 1));
     const ry = Math.min(MOUTH_MAX_RY, 20 * (E.openH ?? 1) * (0.9 + 0.1 * clamp(E.mouth ?? 0.5, 0, 1)));

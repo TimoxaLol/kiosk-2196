@@ -5,6 +5,8 @@ import * as ART from './art2196.js';
 import { mkRobotArm, mkCardboardBox, mkCrate, mkCan, mkBottle } from './props2196.js';
 import { gplane, meshPlane, buildingCanvas, makeTower } from './sets2196.js';
 import { detailFactory, detailTop, detailAccounting } from './detail2196.js';
+import { splatMat, SPLAT_PAINT } from './splat2196.js';
+import { grammarTower } from './grammar2196.js';
 
 const clone = (o) => o.clone(true);
 
@@ -138,7 +140,7 @@ export function makeFactory(M, G) {
   const railB = railF.clone(); railB.position.z = -1.8; g.add(railB);
   for (let k = -5; k <= 5; k++) { const leg = box(0.1, 0.82, 0.08, M.darkSteel); leg.position.set(k * 1.45, 0.41, -0.83); g.add(leg); const leg2 = leg.clone(); leg2.position.z = -1.77; g.add(leg2); const cross = box(0.08, 0.08, 0.94, M.darkSteel); cross.position.set(k * 1.45, 0.35, -1.3); g.add(cross); if (k < 5) { const rl = cyl(0.075, 0.075, 0.9, 10, M.steel); rl.rotation.x = Math.PI / 2; rl.position.set(k * 1.45 + 0.725, 0.93, -1.3); g.add(rl); } }
   const beltItems = [];
-  for (let i = 0; i < 7; i++) { const b = mkCardboardBox(M, 0.42, 0.28, 0.3, i % 2 ? '№ ' + (100 + i) : '2196', { bg: i % 2 ? '#6a4520' : '#24507a', fg: '#f3e2c2' }); b.position.set(-6.5 + i * 2.1, 0.92, -1.3); g.add(b); beltItems.push(b); }
+  for (let i = 0; i < 7; i++) { const b = mkCardboardBox(M, 0.42, 0.28, 0.3, i % 2 ? '№ ' + (100 + i) : '2196', { bg: i % 2 ? '#6a4520' : '#24507a', fg: '#f3e2c2' }); b.position.set(-6.5 + i * 2.1, 0.92, -1.3); b.userData.x0 = -6.5 + i * 2.1; g.add(b); beltItems.push(b); }
   // robot arms on pedestals
   const arms = [];
   for (const x of [-3.9, -0.2, 3.5]) { const ped = cyl(0.5, 0.6, 0.5, 16, M.darkSteel); ped.position.set(x, 0.25, -2.55); g.add(ped); const arm = mkRobotArm(M, G); arm.group.position.set(x, 0.45, -2.55); g.add(arm.group); arms.push(arm); }
@@ -158,7 +160,8 @@ export function makeFactory(M, G) {
     group: g,
     update(sec) {
       arms.forEach((a, i) => { const ph = sec * 1.15 + i * 2.1; a.setPose(Math.sin(ph) * 0.42 + 0.2, -0.85 + Math.sin(ph * 0.83 + 1) * 0.38, Math.sin(ph * 1.7) * 0.5); a.spark.visible = Math.sin(ph * 2.3) > 0.55; });
-      beltItems.forEach((b, i) => { const x = ((b.position.x + (sec * 0.32) + 8.2) % 16.4) - 8.2; b.position.x = x; });
+      // absolute from time (NOT additive): boxes glide at a steady 0.22 m/s along the belt
+      beltItems.forEach((b) => { const x = (((b.userData.x0 + sec * 0.22 + 8.2) % 16.4) + 16.4) % 16.4 - 8.2; b.position.x = x; b.rotation.z = Math.sin(sec * 1.7 + b.userData.x0) * 0.015; });
       codeTex.offset.y = (sec * 0.045) % 1;
       machines.forEach((m, i) => { m.gw.rotation.x = sec * (1.2 + i * 0.15); });
     },
@@ -171,7 +174,30 @@ export function makeFactory(M, G) {
 export function makeTop(M, G) {
   const g = grp();
   const r = rng(777);
-  const floorMat = canvasMat('topFloor', 512, 512, (x) => { x.fillStyle = '#3a2a4a'; x.fillRect(0, 0, 512, 512); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const v = 46 + ((i * 7 + j * 13) % 5) * 9; x.fillStyle = `rgb(${v + 26},${v},${v + 42})`; x.fillRect(i * 128 + 3, j * 128 + 3, 122, 122); x.strokeStyle = 'rgba(255,214,120,0.5)'; x.lineWidth = 3; x.strokeRect(i * 128 + 3, j * 128 + 3, 122, 122); } const rr = rng(3); for (let i = 0; i < 9; i++) { x.strokeStyle = 'rgba(255,230,170,0.16)'; x.lineWidth = 2 + rr() * 3; x.beginPath(); x.moveTo(rr() * 512, rr() * 512); x.quadraticCurveTo(rr() * 512, rr() * 512, rr() * 512, rr() * 512); x.stroke(); } }, { repeat: true, rx: 3, ry: 2, roughness: 0.22, metalness: 0.35 });
+  // floor: splat-mapped polished marble + hammered gold inlay veins + dark wet-stone pools
+  const topMask = (gg, w, h) => {
+    gg.fillStyle = 'rgb(255,0,0)'; gg.fillRect(0, 0, w, h);
+    const rr = rng(5150);
+    gg.fillStyle = 'rgb(0,255,0)';
+    for (const y of [0.24, 0.76]) gg.fillRect(0, h * y - 4, w, 8);
+    gg.fillRect(w * 0.5 - 3, 0, 6, h);
+    gg.strokeStyle = 'rgb(0,255,0)'; gg.lineWidth = 3;
+    for (let k = 0; k < 9; k++) { gg.beginPath(); let x = rr() * w, y = rr() * h; gg.moveTo(x, y); for (let q = 0; q < 5; q++) { x += (rr() - 0.5) * 150; y += (rr() - 0.5) * 110; gg.lineTo(x, y); } gg.stroke(); }
+    for (let k = 0; k < 10; k++) {
+      const cx = rr() * w, cy = rr() * h, rx = 34 + rr() * 84, ry = 16 + rr() * 46;
+      const gr = gg.createRadialGradient(cx, cy, 0, cx, cy, rx);
+      gr.addColorStop(0, 'rgba(0,0,255,0.95)'); gr.addColorStop(0.6, 'rgba(0,0,255,0.5)'); gr.addColorStop(1, 'rgba(0,0,255,0)');
+      gg.fillStyle = gr; gg.save(); gg.translate(cx, cy); gg.scale(1, ry / rx); gg.beginPath(); gg.arc(0, 0, rx, 0, 6.3); gg.fill(); gg.restore();
+    }
+  };
+  const floorMat = splatMat('topFloor', {
+    layers: [
+      { painter: SPLAT_PAINT.marble, normalStrength: 1.6, scale: 5 },
+      { painter: SPLAT_PAINT.goldInlay, normalStrength: 2.8, scale: 9 },
+      { painter: SPLAT_PAINT.darkStone, normalStrength: 1.4, scale: 6 },
+    ],
+    mask: topMask, rough: [0.4, 0.26, 0.14], metalness: 0.0, normalScale: 0.5, tint: '#ffffff', env: 0.85,
+  });
   const floor = plane(11, 6.2, floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0); g.add(floor);
   const slabEdge = box(11.2, 0.34, 6.4, M.gold); slabEdge.position.set(0, -0.18, 0); g.add(slabEdge);
   // gold inlay strips
@@ -196,8 +222,12 @@ export function makeTop(M, G) {
   const ph = box(9.2, 0.5, 3.6, M.darkSteel); ph.position.set(0, 6.95, -3.0); g.add(ph);
 
   // golden sky towers in the distance (above clouds)
+  // shape-grammar towers: stacked setback tiers, cornices, crown spires, roof tanks, neon sign strips
   for (const [x, y, z, w, h, d, seed] of [[-7.5, -3, -16, 5, 22, 5, 61], [7.6, -4, -18, 6, 25, 5, 62], [-1.2, -2, -24, 7, 34, 6, 63], [13, -2, -26, 6, 30, 6, 64], [-15, -2, -22, 6, 26, 6, 65], [2.5, -1, -12, 3.2, 14, 3, 66]]) {
-    const t = makeTower(w, h, d, seed, { lit: 0.55, cols: 6, rows: 18, base: '#3a2208', pal: ['#ffe27a', '#ffd45c', '#fff0b8', '#ffb43c'], trim: 'rgba(255,225,140,0.85)', side: '#4a3210', spire: 2.2, spireCol: '#ffe27a' }); t.position.set(x, y, z); g.add(t);
+    const t = grammarTower({ w, h, d, seed, style: 'gold', lit: 0.55, base: '#3a2508', top: '#40290a', bottom: '#2a1906',
+      pal: ['#ffe27a', '#ffd45c', '#fff0b8', '#ffb43c'], trim: '#cf9d3a', trimCss: 'rgba(255,225,140,0.82)', side: '#4a3210',
+      spire: 2.2, spireCol: '#ffe27a', detail: 'far', cols: 1.5, rows: 1.2, sign: seed % 2 === 0, signMat: G.neonYellow });
+    t.position.set(x, y, z); g.add(t);
   }
   // cloud sea (soft warm-white puffs, soft matte)
   const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffe9e2', roughness: 1, metalness: 0, emissive: '#3a1e30', emissiveIntensity: 0.35 });
@@ -241,7 +271,7 @@ export function makeTop(M, G) {
 
   // gold confetti/light motes floating (tiny spheres)
   const motes = [];
-  for (let i = 0; i < 26; i++) { const m = sph(0.035 + r() * 0.03, 6, 5, i % 3 ? G.windowWarm : G.neonYellow); m.position.set((r() - 0.5) * 9, 0.6 + r() * 5.2, -1.8 + r() * 3.4); g.add(m); motes.push({ m, ph: r() * 6, sp: 0.3 + r() * 0.5, y0: m.position.y }); }
+  for (let i = 0; i < 26; i++) { const m = sph(0.035 + r() * 0.03, 6, 5, i % 3 ? G.windowWarm : G.neonYellow); m.position.set((r() - 0.5) * 9, 0.6 + r() * 5.2, -1.8 + r() * 3.4); g.add(m); motes.push({ m, ph: r() * 6, sp: 0.3 + r() * 0.5, y0: m.position.y, x0: m.position.x }); }
   // steps / carpet toward pedestal
   const carpet = box(1.2, 0.03, 3.2, new THREE.MeshStandardMaterial({ color: '#7a1a34', roughness: 0.9 })); carpet.position.set(0, 0.02, 0.6); g.add(carpet);
   const carpetTrimL = box(0.06, 0.035, 3.2, M.gold); carpetTrimL.position.set(-0.6, 0.022, 0.6); g.add(carpetTrimL); const ctr = carpetTrimL.clone(); ctr.position.x = 0.6; g.add(ctr);
@@ -252,7 +282,7 @@ export function makeTop(M, G) {
     update(sec) {
       holoG.position.y = 4.15 + Math.sin(sec * 0.9) * 0.035;
       holoRing.rotation.z = sec * 0.5; holoRing2.rotation.z = -sec * 0.8;
-      motes.forEach(o => { o.m.position.y = o.y0 + Math.sin(sec * o.sp + o.ph) * 0.25; o.m.position.x += Math.sin(sec * 0.3 + o.ph) * 0.0006; });
+      motes.forEach(o => { o.m.position.y = o.y0 + Math.sin(sec * o.sp + o.ph) * 0.25; o.m.position.x = o.x0 + Math.sin(sec * 0.3 + o.ph) * 0.22; });
       globe.rotation.y = sec * 0.4;
     },
   };
